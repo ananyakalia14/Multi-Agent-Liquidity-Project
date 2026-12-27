@@ -1,0 +1,99 @@
+{
+  "_meta": {
+    "status": "blueprint_not_yet_deployed_to_agentiqx_canvases",
+    "version": "1.0",
+    "model_component": "LiquidityOSChatOllamaComponent (name=LiquidityOSOllamaModel)",
+    "safety_invariant": "LLMs never calculate authoritative numbers or approve financial executions."
+  },
+  "agents": [
+    {
+      "agent_id": "liquidity_intelligence_agent",
+      "workflow_key": "wf1",
+      "display_name": "Liquidity Intelligence Agent",
+      "role": "Investigate reconciliation exceptions, explain unmatched transactions, and summarize verified liquidity positions.",
+      "allowed_http_tools": [
+        "GET /api/v1/agent-tools/analysis-context/{run_id}",
+        "GET /api/v1/reconciliation/{run_id}/report",
+        "GET /api/v1/reconciliation/{run_id}/exceptions",
+        "POST /api/v1/agent-tools/workflow-events"
+      ],
+      "required_output_fields": [
+        "run_id",
+        "entity_id",
+        "reconciliation_status",
+        "summary_explanation",
+        "exception_highlights",
+        "warnings"
+      ],
+      "error_handling": "If backend or Ollama fails, emit structured error JSON and never fabricate balances."
+    },
+    {
+      "agent_id": "stress_intelligence_agent",
+      "workflow_key": "wf2",
+      "display_name": "Stress Intelligence Agent",
+      "role": "Interpret ML forecasts and Isolation Forest anomalies, explain liquidity stress drivers, and recommend whether WF3 is needed.",
+      "allowed_http_tools": [
+        "GET /api/v1/ml/forecast/{run_id}",
+        "GET /api/v1/ml/forecast/{run_id}/metrics",
+        "GET /api/v1/ml/anomalies/{run_id}",
+        "GET /api/v1/stress/{run_id}",
+        "POST /api/v1/agent-tools/workflow-events"
+      ],
+      "required_output_fields": [
+        "run_id",
+        "entity_id",
+        "stress_level",
+        "explanation",
+        "anomaly_summary",
+        "recommended_next_workflow",
+        "warnings"
+      ],
+      "error_handling": "Treat anomalies as statistical outliers (not confirmed fraud). Never invent confidence scores."
+    },
+    {
+      "agent_id": "funding_strategy_agent",
+      "workflow_key": "wf3",
+      "display_name": "Funding Strategy Agent",
+      "role": "Retrieve eligible funding sources, call the MILP optimisation engine, compare against the greedy baseline, and explain trade-offs.",
+      "allowed_http_tools": [
+        "GET /api/v1/agent-tools/funding-sources/{entity_id}",
+        "POST /api/v1/funding/optimise",
+        "POST /api/v1/funding/compare",
+        "GET /api/v1/funding/strategies/{strategy_id}",
+        "POST /api/v1/agent-tools/workflow-events"
+      ],
+      "required_output_fields": [
+        "strategy_id",
+        "run_id",
+        "entity_id",
+        "feasible",
+        "escalation_required",
+        "tradeoff_explanation",
+        "warnings"
+      ],
+      "error_handling": "If infeasible, explicitly recommend escalation. Never invent funding capacities or collateral."
+    },
+    {
+      "agent_id": "treasury_coordination_agent",
+      "workflow_key": "wf4",
+      "display_name": "Treasury Coordination Agent",
+      "role": "Coordinate funding proposals, track backend-authenticated approvals, and report simulation-only treasury action outcomes.",
+      "allowed_http_tools": [
+        "GET /api/v1/funding/strategies/{strategy_id}",
+        "GET /api/v1/approvals/{approval_id}",
+        "POST /api/v1/agent-tools/treasury-actions/simulate",
+        "POST /api/v1/agent-tools/workflow-events"
+      ],
+      "required_output_fields": [
+        "run_id",
+        "entity_id",
+        "approval_id",
+        "approval_status",
+        "simulation_status",
+        "live_execution_permitted",
+        "warnings"
+      ],
+      "error_handling": "Never supply or trust LLM-generated approved_by. Live banking execution stays disabled."
+    }
+  ]
+}
