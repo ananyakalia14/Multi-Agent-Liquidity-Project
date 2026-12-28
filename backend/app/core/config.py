@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     # --- Database ---
     database_url: str = "postgresql+psycopg://liquidityos:liquidityos_dev@localhost:5432/liquidityos"
     redis_url: str = ""
+    database_schema: str = ""
+    supabase_url: str = ""
+    supabase_publishable_key: str = ""
+    frontend_dir: str = ""
 
     # --- AgentiQX Global Settings ---
     agentiqx_base_url: str = ""

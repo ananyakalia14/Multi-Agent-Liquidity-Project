@@ -1,0 +1,67 @@
+services:
+  - type: web
+    name: moneyflow-liquidityos
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /api/v1/ready
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: APP_NAME
+        value: MoneyFlow
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: 'false'
+      - key: DATABASE_SCHEMA
+        value: liquidityos
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: SERVICE_API_KEY
+        generateValue: true
+      - key: WEBHOOK_SIGNING_SECRET
+        generateValue: true
+      - key: ENABLE_LIVE_BANKING_EXECUTION
+        value: 'false'
+      - key: AGENTIQX_BASE_URL
+        value: https://app.agentiqx.io
+      - key: AGENTIQX_API_KEY
+        sync: false
+      - key: AGENTIQX_AUTH_HEADER
+        value: x-api-key
+      - key: AGENTIQX_AUTH_SCHEME
+        value: ''
+      - key: AGENTIQX_REQUEST_FORMAT
+        value: langflow_run
+      - key: AGENTIQX_WF1_FLOW_ID
+        value: 5d6f16e6-d1f3-4644-8d07-a080b0a86295
+      - key: AGENTIQX_WF2_FLOW_ID
+        value: cfb1c419-f3c0-4702-b14c-5c66a5e7d851
+      - key: AGENTIQX_WF3_FLOW_ID
+        value: 5485b5b8-7596-41ea-97ea-eeb26f51e8ab
+      - key: AGENTIQX_WF4_FLOW_ID
+        value: 9e44f661-23e7-489b-90fa-ac9fab52d3bc
+      - key: AGENTIQX_OLLAMA_REFERENCE_FLOW_ID
+        value: b43869d1-a31c-4c37-b661-3f8ceea68967
+      - key: AGENTIQX_WF1_INVOKE_URL
+        value: 'https://app.agentiqx.io/api/v1/run/{flow_id}?stream=false'
+      - key: AGENTIQX_WF2_INVOKE_URL
+        value: 'https://app.agentiqx.io/api/v1/run/{flow_id}?stream=false'
+      - key: AGENTIQX_WF3_INVOKE_URL
+        value: 'https://app.agentiqx.io/api/v1/run/{flow_id}?stream=false'
+      - key: AGENTIQX_WF4_INVOKE_URL
+        value: 'https://app.agentiqx.io/api/v1/run/{flow_id}?stream=false'
+      - key: AGENTIQX_OLLAMA_REFERENCE_INVOKE_URL
+        value: 'https://app.agentiqx.io/api/v1/run/{flow_id}?stream=false'
+      - key: OLLAMA_DEFAULT_MODEL
+        value: ''
+      - key: LLM_ALLOWED_HOSTS
+        value: 'localhost'

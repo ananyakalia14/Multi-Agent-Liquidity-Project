@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Annotated, Any
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -77,7 +77,11 @@ def _persist_strategy(
 def optimise_funding(
     body: FundingOptimiseRequest,
     db: Annotated[Session, Depends(get_db)],
+    request: Request,
 ) -> dict[str, Any]:
+    cloud_user = getattr(request.state, "cloud_user", None)
+    if cloud_user is not None:
+        body = body.model_copy(update={"requested_by": cloud_user.username, "is_synthetic": True})
     run_id = body.run_id or f"RUN-OPT-{uuid4().hex[:10].upper()}"
     ensure_entity(db, body.entity_id, is_synthetic=body.is_synthetic)
     run = db.get(AnalysisRun, run_id)

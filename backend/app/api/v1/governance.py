@@ -26,7 +26,8 @@ router = APIRouter(tags=["Treasury Governance & Approvals"])
 
 class TokenIssueRequest(BaseModel):
     username: str = Field(..., min_length=1, max_length=128)
-    role: UserRole
+    role: UserRole = "treasury_analyst"
+    password: str | None = Field(default=None, max_length=1024)
 
 
 class ApprovalDecisionRequest(BaseModel):
@@ -40,16 +41,14 @@ class SimulateTreasuryActionRequest(BaseModel):
 
 
 @router.post("/auth/token")
-def issue_dev_token(
+async def issue_dev_token(
     body: TokenIssueRequest,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> dict[str, str]:
-    """Issue HS256 JWT for local development/testing (disabled in production)."""
+    """Use Supabase Auth in production; issue local test JWTs only outside production."""
     if settings.app_env.lower() == "production":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Dev token endpoint is disabled in production.",
-        )
+        from app.core.cloud_auth import login_cloud
+        return await login_cloud(body.username.strip(), body.password, settings)
     if not settings.jwt_secret_key:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
