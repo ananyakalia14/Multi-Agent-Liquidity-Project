@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -68,7 +68,7 @@ export default function LiquidityPage() {
   return (
     <AppShell
       title="Liquidity Intelligence"
-      breadcrumb="LiquidityOS / Liquidity Intelligence"
+      breadcrumb="MoneyFlow / Liquidity Intelligence"
     >
       {loading ? (
         <LoadingState />
@@ -83,7 +83,7 @@ export default function LiquidityPage() {
               <button
                 onClick={handleRunRecon}
                 disabled={reconLoading}
-                className="rounded bg-[#14243A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E3350] disabled:opacity-60"
+                className="rounded bg-[#844FC1] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#6B3AA6] disabled:opacity-60"
               >
                 {reconLoading ? "Running WF1 Reconciliation…" : "Run WF1 Reconciliation"}
               </button>
@@ -95,7 +95,7 @@ export default function LiquidityPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                       <th className="pb-2 font-medium">Account ID</th>
                       <th className="pb-2 font-medium">Name</th>
                       <th className="pb-2 font-medium">Type</th>
@@ -105,7 +105,7 @@ export default function LiquidityPage() {
                       <th className="pb-2 font-medium">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E8EF]">
+                  <tbody className="divide-y divide-[#E8E6F2]">
                     {accounts.map((a) => (
                       <tr key={a.account_id}>
                         <td className="py-2.5 font-mono">{a.account_id}</td>
@@ -136,25 +136,25 @@ export default function LiquidityPage() {
             >
               <div className="grid grid-cols-2 gap-4 text-xs sm:grid-cols-5">
                 <div>
-                  <p className="text-[#64748B]">Status</p>
+                  <p className="text-[#6C7293]">Status</p>
                   <div className="mt-1">
                     <StatusBadge label={String(reconReport.reconciliation_status)} />
                   </div>
                 </div>
                 <div>
-                  <p className="text-[#64748B]">Matched</p>
+                  <p className="text-[#6C7293]">Matched</p>
                   <p className="mt-1 font-semibold tabular-nums">
                     {String(reconReport.matched_transaction_count)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[#64748B]">Duplicates</p>
+                  <p className="text-[#6C7293]">Duplicates</p>
                   <p className="mt-1 font-semibold tabular-nums">
                     {String(reconReport.duplicate_transaction_count)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[#64748B]">Projected Closing</p>
+                  <p className="text-[#6C7293]">Projected Closing</p>
                   <p className="mt-1 font-semibold tabular-nums">
                     {formatCurrency(
                       String(reconReport.projected_closing_balance),
@@ -163,7 +163,7 @@ export default function LiquidityPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-[#64748B]">Variance</p>
+                  <p className="text-[#6C7293]">Variance</p>
                   <p className="mt-1 font-semibold tabular-nums">
                     {formatCurrency(
                       reconReport.reconciliation_variance as string | null,
@@ -191,12 +191,12 @@ export default function LiquidityPage() {
                   placeholder="Search ID, account, counterparty…"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="rounded border border-[#E3E8EF] px-2.5 py-1 text-xs"
+                  className="rounded border border-[#E8E6F2] px-2.5 py-1 text-xs"
                 />
                 <select
                   value={direction}
                   onChange={(e) => setDirection(e.target.value)}
-                  className="rounded border border-[#E3E8EF] bg-white px-2 py-1 text-xs"
+                  className="rounded border border-[#E8E6F2] bg-white px-2 py-1 text-xs"
                 >
                   <option value="all">All directions</option>
                   <option value="inflow">Inflow</option>
@@ -211,7 +211,7 @@ export default function LiquidityPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                       <th className="pb-2 font-medium">Reference</th>
                       <th className="pb-2 font-medium">Account</th>
                       <th className="pb-2 font-medium">Date</th>
@@ -221,7 +221,7 @@ export default function LiquidityPage() {
                       <th className="pb-2 font-medium">Tag</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E8EF]">
+                  <tbody className="divide-y divide-[#E8E6F2]">
                     {filtered.slice(0, 50).map((t) => (
                       <tr key={t.transaction_id}>
                         <td className="py-2 font-mono text-[11px]">{t.transaction_id}</td>
@@ -234,7 +234,7 @@ export default function LiquidityPage() {
                           {formatCurrency(t.amount, t.currency)}
                         </td>
                         <td className="py-2">{t.counterparty || "—"}</td>
-                        <td className="py-2 text-[#64748B]">{t.scenario_tag || "—"}</td>
+                        <td className="py-2 text-[#6C7293]">{t.scenario_tag || "—"}</td>
                       </tr>
                     ))}
                   </tbody>

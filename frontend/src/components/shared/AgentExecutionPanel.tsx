@@ -73,7 +73,7 @@ export function AgentExecutionPanel({
     >
       {!session ? (
         <p className="text-xs text-[#64748B]">
-          Sign in at <a href="/login" className="font-medium text-[#14243A] underline">/login</a> to invoke this agent.
+          Sign in at <a href="/login" className="font-bold text-[#844FC1] underline">/login</a> to invoke this agent.
         </p>
       ) : (
         <div className="space-y-3">
@@ -82,21 +82,21 @@ export function AgentExecutionPanel({
               type="text"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              className="flex-1 rounded border border-[#E3E8EF] px-3 py-2 text-xs text-[#1E293B]"
+              className="flex-1 rounded-xl border border-[#E8E6F2] bg-[#F8F9FA] px-3.5 py-2.5 text-xs font-medium text-[#2E334D] transition-all duration-200 focus:border-[#844FC1] focus:bg-white focus:outline-none"
             />
             <button
               onClick={run}
               disabled={busy || !prompt.trim()}
-              className="rounded bg-[#14243A] px-4 py-2 text-xs font-medium text-white hover:bg-[#1E3350] disabled:opacity-60"
+              className="rounded-xl bg-[#844FC1] px-4 py-2.5 text-xs font-bold text-white shadow-pill transition-all duration-200 hover:scale-[1.02] hover:bg-[#6B3AA6] active:scale-[0.98] disabled:opacity-60"
             >
               {busy ? "Running Agent…" : "Ask Agent"}
             </button>
           </div>
           {error ? <ErrorState message={error} /> : null}
           {result ? (
-            <div className="rounded border border-[#E3E8EF] bg-[#F5F7FA] p-3 text-xs">
+            <div className="rounded-2xl border border-[#E8E6F2] bg-[#F8F9FA] p-4 text-xs animate-mf-pop">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[11px] text-[#64748B]">
+                <span className="font-mono text-[11px] text-[#6C7293]">
                   Trace: {result.trace_id} · Tools: {result.tool_calls_count} · Iters: {result.iterations}
                 </span>
                 <StatusBadge label={result.status} />

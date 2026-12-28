@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import {
@@ -92,7 +92,7 @@ export default function StressPage() {
   return (
     <AppShell
       title="Stress Intelligence"
-      breadcrumb="LiquidityOS / Stress Intelligence"
+      breadcrumb="MoneyFlow / Stress Intelligence"
     >
       {loading ? (
         <LoadingState />
@@ -108,7 +108,7 @@ export default function StressPage() {
                 <select
                   value={horizon}
                   onChange={(e) => setHorizon(Number(e.target.value) as 1 | 3 | 7 | 14)}
-                  className="rounded border border-[#E3E8EF] bg-white px-2 py-1 text-xs"
+                  className="rounded border border-[#E8E6F2] bg-white px-2 py-1 text-xs"
                 >
                   <option value={1}>1 day</option>
                   <option value={3}>3 days</option>
@@ -118,7 +118,7 @@ export default function StressPage() {
                 <button
                   onClick={handleRunForecast}
                   disabled={forecastBusy}
-                  className="rounded bg-[#14243A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E3350] disabled:opacity-60"
+                  className="rounded bg-[#844FC1] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#6B3AA6] disabled:opacity-60"
                 >
                   {forecastBusy ? "Training & Evaluating…" : "Run Forecast"}
                 </button>
@@ -139,16 +139,16 @@ export default function StressPage() {
                         balance: Number(r.predicted_balance),
                       }))}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E3E8EF" />
-                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#64748B" }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E8E6F2" />
+                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6C7293" }} />
                       <YAxis
-                        tick={{ fontSize: 11, fill: "#64748B" }}
+                        tick={{ fontSize: 11, fill: "#6C7293" }}
                         tickFormatter={(v) => formatCompactCurrency(v)}
                       />
                       <Tooltip formatter={(val: number) => formatCurrency(val)} />
-                      <Line type="monotone" dataKey="inflows" stroke="#16845B" strokeWidth={2} name="Predicted Inflows" />
+                      <Line type="monotone" dataKey="inflows" stroke="#21BF06" strokeWidth={2} name="Predicted Inflows" />
                       <Line type="monotone" dataKey="outflows" stroke="#C54848" strokeWidth={2} name="Predicted Outflows" />
-                      <Line type="monotone" dataKey="balance" stroke="#14243A" strokeWidth={2} name="Projected Balance" />
+                      <Line type="monotone" dataKey="balance" stroke="#844FC1" strokeWidth={2} name="Projected Balance" />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
@@ -157,14 +157,14 @@ export default function StressPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                        <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                           <th className="pb-2 font-medium">Candidate Model (Inflows)</th>
                           <th className="pb-2 text-right font-medium">MAE</th>
                           <th className="pb-2 text-right font-medium">RMSE</th>
                           <th className="pb-2 text-right font-medium">WAPE %</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E3E8EF]">
+                      <tbody className="divide-y divide-[#E8E6F2]">
                         {Object.entries(evalInflows).map(([name, info]) => (
                           <tr key={name}>
                             <td className="py-2 font-medium">{name}</td>
@@ -201,7 +201,7 @@ export default function StressPage() {
             action={
               <button
                 onClick={handleRunAnomalies}
-                className="rounded border border-[#14243A] px-3 py-1.5 text-xs font-medium text-[#14243A] hover:bg-slate-50"
+                className="rounded border border-[#844FC1] px-3 py-1.5 text-xs font-medium text-[#844FC1] hover:bg-slate-50"
               >
                 Run Anomaly Detection
               </button>
@@ -213,7 +213,7 @@ export default function StressPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                       <th className="pb-2 font-medium">Date</th>
                       <th className="pb-2 font-medium">Type</th>
                       <th className="pb-2 font-medium">Severity</th>
@@ -222,7 +222,7 @@ export default function StressPage() {
                       <th className="pb-2 font-medium">Explanation</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E8EF]">
+                  <tbody className="divide-y divide-[#E8E6F2]">
                     {anomalies.slice(0, 20).map((a) => (
                       <tr key={a.anomaly_id}>
                         <td className="py-2">{a.detected_date}</td>
@@ -234,7 +234,7 @@ export default function StressPage() {
                         <td className="py-2 text-right tabular-nums">
                           {formatCurrency(a.observed_amount, a.currency)}
                         </td>
-                        <td className="py-2 text-[#64748B]">{a.description}</td>
+                        <td className="py-2 text-[#6C7293]">{a.description}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -250,7 +250,7 @@ export default function StressPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                       <th className="pb-2 font-medium">Run ID</th>
                       <th className="pb-2 font-medium">Risk Level</th>
                       <th className="pb-2 text-right font-medium">Stressed Balance</th>
@@ -258,7 +258,7 @@ export default function StressPage() {
                       <th className="pb-2 font-medium">Trigger WF3</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E8EF]">
+                  <tbody className="divide-y divide-[#E8E6F2]">
                     {assessments.slice(0, 10).map((s) => (
                       <tr key={s.assessment_id}>
                         <td className="py-2 font-mono text-[11px]">{s.run_id}</td>

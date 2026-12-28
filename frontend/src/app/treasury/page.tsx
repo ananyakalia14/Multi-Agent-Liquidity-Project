@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
@@ -79,13 +79,13 @@ export default function TreasuryPage() {
   return (
     <AppShell
       title="Treasury Action Centre"
-      breadcrumb="LiquidityOS / Treasury Action Centre"
+      breadcrumb="MoneyFlow / Treasury Action Centre"
     >
       {loading ? (
         <LoadingState />
       ) : (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center gap-3 rounded-md border border-[#C4E4D5] bg-[#EEF8F3] px-4 py-2.5 text-xs font-medium text-[#16845B]">
+          <div className="flex flex-wrap items-center gap-3 rounded-md border border-[#C4E4D5] bg-[#EEF8F3] px-4 py-2.5 text-xs font-medium text-[#21BF06]">
             <ShieldCheck className="h-4 w-4" />
             <span>Simulation only</span>
             <span>•</span>
@@ -96,7 +96,7 @@ export default function TreasuryPage() {
 
           {error ? <ErrorState message={error} /> : null}
           {notice ? (
-            <div className="rounded border border-[#C4E4D5] bg-[#EEF8F3] px-4 py-2.5 text-xs text-[#16845B]">
+            <div className="rounded border border-[#C4E4D5] bg-[#EEF8F3] px-4 py-2.5 text-xs text-[#21BF06]">
               {notice}
             </div>
           ) : null}
@@ -115,7 +115,7 @@ export default function TreasuryPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                       <th className="pb-2 font-medium">Approval ID</th>
                       <th className="pb-2 font-medium">Strategy</th>
                       <th className="pb-2 font-medium">Requested By</th>
@@ -124,7 +124,7 @@ export default function TreasuryPage() {
                       <th className="pb-2 font-medium">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E8EF]">
+                  <tbody className="divide-y divide-[#E8E6F2]">
                     {approvals.map((a) => (
                       <tr key={a.approval_id}>
                         <td className="py-2.5 font-mono text-[11px]">{a.approval_id}</td>
@@ -140,7 +140,7 @@ export default function TreasuryPage() {
                               <>
                                 <button
                                   onClick={() => handleDecision(a.approval_id, "approved")}
-                                  className="rounded bg-[#16845B] px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90"
+                                  className="rounded bg-[#21BF06] px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90"
                                 >
                                   Approve
                                 </button>
@@ -155,7 +155,7 @@ export default function TreasuryPage() {
                             {a.status === "approved" && canSimulate ? (
                               <button
                                 onClick={() => handleSimulate(a.approval_id)}
-                                className="rounded bg-[#14243A] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#1E3350]"
+                                className="rounded bg-[#844FC1] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#6B3AA6]"
                               >
                                 Simulate Action
                               </button>
@@ -183,7 +183,7 @@ export default function TreasuryPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                       <th className="pb-2 font-medium">Action ID</th>
                       <th className="pb-2 font-medium">Approval ID</th>
                       <th className="pb-2 text-right font-medium">Total Amount</th>
@@ -192,7 +192,7 @@ export default function TreasuryPage() {
                       <th className="pb-2 font-medium">Created</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E8EF]">
+                  <tbody className="divide-y divide-[#E8E6F2]">
                     {actions.map((act) => (
                       <tr key={act.action_id}>
                         <td className="py-2 font-mono text-[11px]">{act.action_id}</td>
@@ -203,10 +203,10 @@ export default function TreasuryPage() {
                         <td className="py-2">
                           <StatusBadge label={act.simulation_status} />
                         </td>
-                        <td className="py-2 font-medium text-[#16845B]">
+                        <td className="py-2 font-medium text-[#21BF06]">
                           {act.live_execution_permitted ? "Permitted" : "Blocked"}
                         </td>
-                        <td className="py-2 text-[#64748B]">{formatTimestamp(act.created_at)}</td>
+                        <td className="py-2 text-[#6C7293]">{formatTimestamp(act.created_at)}</td>
                       </tr>
                     ))}
                   </tbody>

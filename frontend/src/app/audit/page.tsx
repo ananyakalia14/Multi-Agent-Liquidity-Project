@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -41,7 +41,7 @@ export default function AuditPage() {
   });
 
   return (
-    <AppShell title="Audit & Governance" breadcrumb="LiquidityOS / Audit & Governance">
+    <AppShell title="Audit & Governance" breadcrumb="MoneyFlow / Audit & Governance">
       {loading ? (
         <LoadingState />
       ) : error ? (
@@ -57,7 +57,7 @@ export default function AuditPage() {
                 placeholder="Filter by run ID, actor, event…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-64 rounded border border-[#E3E8EF] px-2.5 py-1 text-xs"
+                className="w-64 rounded border border-[#E8E6F2] px-2.5 py-1 text-xs"
               />
             }
           >
@@ -67,7 +67,7 @@ export default function AuditPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                       <th className="pb-2 font-medium">Audit ID</th>
                       <th className="pb-2 font-medium">Event Type</th>
                       <th className="pb-2 font-medium">Run ID</th>
@@ -77,7 +77,7 @@ export default function AuditPage() {
                       <th className="pb-2 font-medium">Timestamp</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E8EF]">
+                  <tbody className="divide-y divide-[#E8E6F2]">
                     {filtered.map((l) => (
                       <tr
                         key={l.audit_id}
@@ -89,10 +89,10 @@ export default function AuditPage() {
                         <td className="py-2 font-mono text-[11px]">{l.run_id || "—"}</td>
                         <td className="py-2 uppercase">{l.workflow_id || "—"}</td>
                         <td className="py-2">{l.actor}</td>
-                        <td className="py-2 text-[#64748B]">
+                        <td className="py-2 text-[#6C7293]">
                           {l.previous_state || "—"} → {l.new_state || "—"}
                         </td>
-                        <td className="py-2 text-[#64748B]">{formatTimestamp(l.created_at)}</td>
+                        <td className="py-2 text-[#6C7293]">{formatTimestamp(l.created_at)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -108,13 +108,13 @@ export default function AuditPage() {
               action={
                 <button
                   onClick={() => setSelected(null)}
-                  className="rounded border border-[#E3E8EF] px-2.5 py-1 text-xs"
+                  className="rounded border border-[#E8E6F2] px-2.5 py-1 text-xs"
                 >
                   Close
                 </button>
               }
             >
-              <pre className="max-h-96 overflow-auto rounded bg-[#0D1929] p-4 text-xs text-slate-100">
+              <pre className="max-h-96 overflow-auto rounded bg-[#6B3AA6] p-4 text-xs text-slate-100">
                 {JSON.stringify(selected, null, 2)}
               </pre>
             </Panel>

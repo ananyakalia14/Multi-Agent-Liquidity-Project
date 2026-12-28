@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -81,7 +81,7 @@ export default function WorkflowsPage() {
   }
 
   return (
-    <AppShell title="Workflow Monitoring" breadcrumb="LiquidityOS / Workflow Monitoring">
+    <AppShell title="Workflow Monitoring" breadcrumb="MoneyFlow / Workflow Monitoring">
       {loading ? (
         <LoadingState />
       ) : (
@@ -93,21 +93,21 @@ export default function WorkflowsPage() {
             subtitle="Deterministic state machine executing Python engines with optional Ollama agent commentary"
           >
             {!session ? (
-              <p className="text-xs text-[#64748B]">
-                Sign in at <a href="/login" className="font-medium text-[#14243A] underline">/login</a> to launch an orchestration run.
+              <p className="text-xs text-[#6C7293]">
+                Sign in at <a href="/login" className="font-medium text-[#844FC1] underline">/login</a> to launch an orchestration run.
               </p>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
                 <select
                   value={mode}
                   onChange={(e) => setMode(e.target.value as typeof mode)}
-                  className="rounded border border-[#E3E8EF] bg-white px-3 py-1.5 text-xs"
+                  className="rounded border border-[#E8E6F2] bg-white px-3 py-1.5 text-xs"
                 >
                   <option value="analyse_only">analyse_only (WF1 + WF2)</option>
                   <option value="funding_analysis">funding_analysis (WF1 + WF2 + WF3)</option>
                   <option value="prepare_approval">prepare_approval (WF1–WF4 pending)</option>
                 </select>
-                <label className="flex items-center gap-1.5 text-xs text-[#1E293B]">
+                <label className="flex items-center gap-1.5 text-xs text-[#2E334D]">
                   <input
                     type="checkbox"
                     checked={includeLLM}
@@ -118,7 +118,7 @@ export default function WorkflowsPage() {
                 <button
                   onClick={handleStartOrch}
                   disabled={running}
-                  className="rounded bg-[#14243A] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#1E3350] disabled:opacity-60"
+                  className="rounded bg-[#844FC1] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#6B3AA6] disabled:opacity-60"
                 >
                   {running ? "Running Orchestration…" : "Start Orchestration"}
                 </button>
@@ -129,7 +129,7 @@ export default function WorkflowsPage() {
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                       <th className="pb-2 font-medium">Run ID</th>
                       <th className="pb-2 font-medium">Mode</th>
                       <th className="pb-2 font-medium">State</th>
@@ -138,7 +138,7 @@ export default function WorkflowsPage() {
                       <th className="pb-2 font-medium">Created</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E8EF]">
+                  <tbody className="divide-y divide-[#E8E6F2]">
                     {orchRuns.map((r) => (
                       <tr
                         key={r.orchestration_run_id}
@@ -157,18 +157,18 @@ export default function WorkflowsPage() {
                         <td className="py-2 font-mono text-[10px]">
                           {Object.keys(r.trace_ids).length} trace(s)
                         </td>
-                        <td className="py-2 text-[#64748B]">{formatTimestamp(r.created_at)}</td>
+                        <td className="py-2 text-[#6C7293]">{formatTimestamp(r.created_at)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
             ) : (
-              <p className="mt-3 text-xs text-[#64748B]">No orchestration runs recorded yet for this entity.</p>
+              <p className="mt-3 text-xs text-[#6C7293]">No orchestration runs recorded yet for this entity.</p>
             )}
           </Panel>
 
-          <div className="rounded-md border border-[#E3E8EF] bg-white px-4 py-2.5 text-xs text-[#64748B]">
+          <div className="rounded-md border border-[#E8E6F2] bg-white px-4 py-2.5 text-xs text-[#6C7293]">
             <strong>Optional AgentiQX Cloud Status:</strong> <StatusBadge label={health} />{" "}
             <span className="ml-2">
               Local FastAPI code-based agents are the primary execution path; AgentiQX remains optional.
@@ -182,24 +182,24 @@ export default function WorkflowsPage() {
               const failed = wfExecs.length - passed;
               const latest = wfExecs[0];
               return (
-                <div key={key} className="rounded-md border border-[#E3E8EF] bg-white p-4 shadow-sm">
+                <div key={key} className="rounded-md border border-[#E8E6F2] bg-white p-4 shadow-sm">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-xs font-semibold text-[#1E293B]">{WF_LABELS[key]}</h3>
+                    <h3 className="text-xs font-semibold text-[#2E334D]">{WF_LABELS[key]}</h3>
                     <StatusBadge label={latest?.status || "untested"} />
                   </div>
                   <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <dt className="text-[#64748B]">Cloud Runs</dt>
+                      <dt className="text-[#6C7293]">Cloud Runs</dt>
                       <dd className="font-semibold tabular-nums">{wfExecs.length}</dd>
                     </div>
                     <div>
-                      <dt className="text-[#64748B]">Passed / Failed</dt>
+                      <dt className="text-[#6C7293]">Passed / Failed</dt>
                       <dd className="font-semibold tabular-nums">
                         {passed} / {failed}
                       </dd>
                     </div>
                   </dl>
-                  <p className="mt-2 text-[11px] text-[#64748B]">
+                  <p className="mt-2 text-[11px] text-[#6C7293]">
                     Last: {latest ? formatTimestamp(latest.created_at) : "Never executed"}
                   </p>
                 </div>
@@ -214,7 +214,7 @@ export default function WorkflowsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                       <th className="pb-2 font-medium">Execution ID</th>
                       <th className="pb-2 font-medium">Run ID</th>
                       <th className="pb-2 font-medium">Workflow</th>
@@ -223,7 +223,7 @@ export default function WorkflowsPage() {
                       <th className="pb-2 font-medium">Created</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E8EF]">
+                  <tbody className="divide-y divide-[#E8E6F2]">
                     {executions.map((e) => (
                       <tr
                         key={e.execution_id}
@@ -240,7 +240,7 @@ export default function WorkflowsPage() {
                           <StatusBadge label={e.status} />
                         </td>
                         <td className="py-2 font-mono">{e.http_status_code ?? "—"}</td>
-                        <td className="py-2 text-[#64748B]">{formatTimestamp(e.created_at)}</td>
+                        <td className="py-2 text-[#6C7293]">{formatTimestamp(e.created_at)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -255,13 +255,13 @@ export default function WorkflowsPage() {
               action={
                 <button
                   onClick={() => setSelected(null)}
-                  className="rounded border border-[#E3E8EF] px-2.5 py-1 text-xs"
+                  className="rounded border border-[#E8E6F2] px-2.5 py-1 text-xs"
                 >
                   Close
                 </button>
               }
             >
-              <pre className="max-h-96 overflow-auto rounded bg-[#0D1929] p-4 text-xs text-slate-100">
+              <pre className="max-h-96 overflow-auto rounded bg-[#6B3AA6] p-4 text-xs text-slate-100">
                 {JSON.stringify(selected, null, 2)}
               </pre>
             </Panel>

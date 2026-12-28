@@ -43,6 +43,15 @@ def _check_entity(requested: str, authorised: str) -> None:
         )
 
 
+def _parse_optional_date(value: str | None) -> date | None:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned or cleaned.lower() in {"null", "none", "undefined", "n/a", "latest"}:
+        return None
+    return date.fromisoformat(cleaned.split("T", 1)[0])
+
+
 def build_liquidity_tool_registry(
     *,
     db: Session,
@@ -66,8 +75,9 @@ def build_liquidity_tool_registry(
         pos_stmt = select(LiquidityPosition).where(
             LiquidityPosition.entity_id == authorised_entity_id
         )
-        if as_of_date:
-            pos_stmt = pos_stmt.where(LiquidityPosition.as_of_date == date.fromisoformat(as_of_date))
+        parsed_date = _parse_optional_date(as_of_date)
+        if parsed_date is not None:
+            pos_stmt = pos_stmt.where(LiquidityPosition.as_of_date == parsed_date)
         latest_pos = (
             db.execute(pos_stmt.order_by(LiquidityPosition.as_of_date.desc()))
             .scalars()
@@ -205,7 +215,7 @@ def build_liquidity_tool_registry(
             _check_entity(entity_id, authorised_entity_id)
             req = ReconciliationRunRequest(
                 entity_id=authorised_entity_id,
-                as_of_date=date.fromisoformat(as_of_date) if as_of_date else None,
+                as_of_date=_parse_optional_date(as_of_date),
                 currency=currency.upper(),
                 is_synthetic=True,
             )

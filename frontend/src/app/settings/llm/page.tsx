@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -101,14 +101,14 @@ export default function LLMSettingsPage() {
   }
 
   return (
-    <AppShell title="LLM Settings (Admin)" breadcrumb="LiquidityOS / Settings / LLM">
+    <AppShell title="LLM Settings (Admin)" breadcrumb="MoneyFlow / Settings / LLM">
       {!isAdmin ? (
         <ErrorState message="Administrator role required. Sign in at /login with role 'admin' to configure Ollama settings." />
       ) : (
         <div className="space-y-6">
           {error ? <ErrorState message={error} /> : null}
           {notice ? (
-            <div className="rounded border border-[#C4E4D5] bg-[#EEF8F3] px-4 py-2.5 text-xs text-[#16845B]">
+            <div className="rounded border border-[#C4E4D5] bg-[#EEF8F3] px-4 py-2.5 text-xs text-[#21BF06]">
               {notice}
             </div>
           ) : null}
@@ -119,24 +119,24 @@ export default function LLMSettingsPage() {
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#64748B]">
+                <label className="mb-1 block text-xs font-medium text-[#6C7293]">
                   Ollama Base URL (localhost or *.trycloudflare.com)
                 </label>
                 <input
                   type="text"
                   value={baseUrl}
                   onChange={(e) => setBaseUrl(e.target.value)}
-                  className="w-full rounded border border-[#E3E8EF] px-3 py-2 text-sm"
+                  className="w-full rounded border border-[#E8E6F2] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#64748B]">Model Name</label>
+                <label className="mb-1 block text-xs font-medium text-[#6C7293]">Model Name</label>
                 {models.length > 0 ? (
                   <select
                     value={modelName}
                     onChange={(e) => setModelName(e.target.value)}
-                    className="w-full rounded border border-[#E3E8EF] bg-white px-3 py-2 text-sm"
+                    className="w-full rounded border border-[#E8E6F2] bg-white px-3 py-2 text-sm"
                   >
                     <option value="">Select discovered model…</option>
                     {models.map((m) => (
@@ -151,13 +151,13 @@ export default function LLMSettingsPage() {
                     placeholder="e.g. llama3.2"
                     value={modelName}
                     onChange={(e) => setModelName(e.target.value)}
-                    className="w-full rounded border border-[#E3E8EF] px-3 py-2 text-sm"
+                    className="w-full rounded border border-[#E8E6F2] px-3 py-2 text-sm"
                   />
                 )}
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#64748B]">Temperature</label>
+                <label className="mb-1 block text-xs font-medium text-[#6C7293]">Temperature</label>
                 <input
                   type="number"
                   step="0.05"
@@ -165,54 +165,54 @@ export default function LLMSettingsPage() {
                   max="2"
                   value={temperature}
                   onChange={(e) => setTemperature(Number(e.target.value))}
-                  className="w-full rounded border border-[#E3E8EF] px-3 py-2 text-sm"
+                  className="w-full rounded border border-[#E8E6F2] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#64748B]">Context Window (num_ctx)</label>
+                <label className="mb-1 block text-xs font-medium text-[#6C7293]">Context Window (num_ctx)</label>
                 <input
                   type="number"
                   value={numCtx}
                   onChange={(e) => setNumCtx(Number(e.target.value))}
-                  className="w-full rounded border border-[#E3E8EF] px-3 py-2 text-sm"
+                  className="w-full rounded border border-[#E8E6F2] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#64748B]">Max Output Tokens</label>
+                <label className="mb-1 block text-xs font-medium text-[#6C7293]">Max Output Tokens</label>
                 <input
                   type="number"
                   value={numPredict}
                   onChange={(e) => setNumPredict(Number(e.target.value))}
-                  className="w-full rounded border border-[#E3E8EF] px-3 py-2 text-sm"
+                  className="w-full rounded border border-[#E8E6F2] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#64748B]">Timeout (seconds)</label>
+                <label className="mb-1 block text-xs font-medium text-[#6C7293]">Timeout (seconds)</label>
                 <input
                   type="number"
                   value={timeoutSec}
                   onChange={(e) => setTimeoutSec(Number(e.target.value))}
-                  className="w-full rounded border border-[#E3E8EF] px-3 py-2 text-sm"
+                  className="w-full rounded border border-[#E8E6F2] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#64748B]">
+                <label className="mb-1 block text-xs font-medium text-[#6C7293]">
                   Optional CF-Access-Client-Id
                 </label>
                 <input
                   type="text"
                   value={cfClientId}
                   onChange={(e) => setCfClientId(e.target.value)}
-                  className="w-full rounded border border-[#E3E8EF] px-3 py-2 text-sm"
+                  className="w-full rounded border border-[#E8E6F2] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#64748B]">
+                <label className="mb-1 block text-xs font-medium text-[#6C7293]">
                   Optional CF-Access-Client-Secret (encrypted at rest)
                 </label>
                 <input
@@ -220,12 +220,12 @@ export default function LLMSettingsPage() {
                   value={cfClientSecret}
                   onChange={(e) => setCfClientSecret(e.target.value)}
                   placeholder="Leave blank to keep existing"
-                  className="w-full rounded border border-[#E3E8EF] px-3 py-2 text-sm"
+                  className="w-full rounded border border-[#E8E6F2] px-3 py-2 text-sm"
                 />
               </div>
             </div>
 
-            <label className="mt-4 flex items-center gap-2 text-xs text-[#1E293B]">
+            <label className="mt-4 flex items-center gap-2 text-xs text-[#2E334D]">
               <input
                 type="checkbox"
                 checked={toolCalling}
@@ -238,21 +238,21 @@ export default function LLMSettingsPage() {
               <button
                 onClick={save}
                 disabled={busy}
-                className="rounded bg-[#14243A] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1E3350] disabled:opacity-60"
+                className="rounded bg-[#844FC1] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#6B3AA6] disabled:opacity-60"
               >
                 Save Configuration
               </button>
               <button
                 onClick={() => runAction("test_connection", () => apiRequest("/settings/llm/test", { method: "POST" }))}
                 disabled={busy}
-                className="rounded border border-[#14243A] px-3.5 py-2 text-xs font-medium text-[#14243A]"
+                className="rounded border border-[#844FC1] px-3.5 py-2 text-xs font-medium text-[#844FC1]"
               >
                 Test Connection
               </button>
               <button
                 onClick={() => runAction("discover_models", () => apiRequest("/settings/llm/models"))}
                 disabled={busy}
-                className="rounded border border-[#14243A] px-3.5 py-2 text-xs font-medium text-[#14243A]"
+                className="rounded border border-[#844FC1] px-3.5 py-2 text-xs font-medium text-[#844FC1]"
               >
                 Discover Models
               </button>
@@ -269,7 +269,7 @@ export default function LLMSettingsPage() {
                   )
                 }
                 disabled={busy}
-                className="rounded border border-[#14243A] px-3.5 py-2 text-xs font-medium text-[#14243A]"
+                className="rounded border border-[#844FC1] px-3.5 py-2 text-xs font-medium text-[#844FC1]"
               >
                 Test Prompt
               </button>
@@ -286,7 +286,7 @@ export default function LLMSettingsPage() {
                   )
                 }
                 disabled={busy}
-                className="rounded border border-[#14243A] px-3.5 py-2 text-xs font-medium text-[#14243A]"
+                className="rounded border border-[#844FC1] px-3.5 py-2 text-xs font-medium text-[#844FC1]"
               >
                 Test JSON Output
               </button>
@@ -303,7 +303,7 @@ export default function LLMSettingsPage() {
                   )
                 }
                 disabled={busy}
-                className="rounded border border-[#16845B] px-3.5 py-2 text-xs font-medium text-[#16845B]"
+                className="rounded border border-[#21BF06] px-3.5 py-2 text-xs font-medium text-[#21BF06]"
               >
                 Test Tool Calling
               </button>
@@ -315,7 +315,7 @@ export default function LLMSettingsPage() {
               title={`Diagnostic Result — ${String(diag.action)}`}
               action={<StatusBadge label={String(diag.status || (diag.reachable ? "ok" : "failed"))} />}
             >
-              <pre className="max-h-96 overflow-auto rounded bg-[#0D1929] p-4 text-xs text-slate-100">
+              <pre className="max-h-96 overflow-auto rounded bg-[#6B3AA6] p-4 text-xs text-slate-100">
                 {JSON.stringify(diag, null, 2)}
               </pre>
             </Panel>

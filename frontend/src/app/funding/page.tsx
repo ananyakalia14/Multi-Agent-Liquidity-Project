@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -87,7 +87,7 @@ export default function FundingPage() {
   return (
     <AppShell
       title="Funding Optimisation"
-      breadcrumb="LiquidityOS / Funding Optimisation"
+      breadcrumb="MoneyFlow / Funding Optimisation"
     >
       {loading ? (
         <LoadingState />
@@ -106,17 +106,17 @@ export default function FundingPage() {
           >
             <div className="flex flex-wrap items-end gap-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#64748B]">
+                <label className="mb-1 block text-xs font-medium text-[#6C7293]">
                   Required Funding (USD)
                 </label>
                 <input
                   type="text"
                   value={requiredFunding}
                   onChange={(e) => setRequiredFunding(e.target.value)}
-                  className="w-52 rounded border border-[#E3E8EF] px-3 py-1.5 text-sm tabular-nums"
+                  className="w-52 rounded border border-[#E8E6F2] px-3 py-1.5 text-sm tabular-nums"
                 />
               </div>
-              <label className="flex items-center gap-2 pb-2 text-xs text-[#1E293B]">
+              <label className="flex items-center gap-2 pb-2 text-xs text-[#2E334D]">
                 <input
                   type="checkbox"
                   checked={evaluateCollateral}
@@ -127,14 +127,14 @@ export default function FundingPage() {
               <button
                 onClick={handleCompare}
                 disabled={busy}
-                className="rounded border border-[#14243A] px-3.5 py-1.5 text-xs font-medium text-[#14243A] hover:bg-slate-50 disabled:opacity-60"
+                className="rounded border border-[#844FC1] px-3.5 py-1.5 text-xs font-medium text-[#844FC1] hover:bg-slate-50 disabled:opacity-60"
               >
                 Compare Only
               </button>
               <button
                 onClick={handleOptimiseAndSubmit}
                 disabled={busy}
-                className="rounded bg-[#14243A] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#1E3350] disabled:opacity-60"
+                className="rounded bg-[#844FC1] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#6B3AA6] disabled:opacity-60"
               >
                 Optimise & Request Approval
               </button>
@@ -146,30 +146,30 @@ export default function FundingPage() {
                   { label: "Constrained MILP (SciPy)", data: milp },
                   { label: "Greedy Baseline (Decimal)", data: greedy },
                 ].map(({ label, data }) => (
-                  <div key={label} className="rounded border border-[#E3E8EF] bg-[#F5F7FA] p-4">
+                  <div key={label} className="rounded border border-[#E8E6F2] bg-[#F8F9FA] p-4">
                     <div className="mb-3 flex items-center justify-between">
                       <h3 className="text-sm font-semibold">{label}</h3>
                       <StatusBadge label={data.feasible ? "approved" : "high"} />
                     </div>
                     <dl className="grid grid-cols-2 gap-2 text-xs">
                       <div>
-                        <dt className="text-[#64748B]">Total Cost</dt>
+                        <dt className="text-[#6C7293]">Total Cost</dt>
                         <dd className="font-semibold tabular-nums">
                           {formatCurrency(String(data.total_estimated_cost))}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#64748B]">Unmet</dt>
+                        <dt className="text-[#6C7293]">Unmet</dt>
                         <dd className="font-semibold tabular-nums">
                           {formatCurrency(String(data.unmet_requirement))}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#64748B]">Collateral Status</dt>
+                        <dt className="text-[#6C7293]">Collateral Status</dt>
                         <dd>{String(data.collateral_constraints_status)}</dd>
                       </div>
                       <div>
-                        <dt className="text-[#64748B]">Escalation</dt>
+                        <dt className="text-[#6C7293]">Escalation</dt>
                         <dd>{data.escalation_required ? "Required" : "No"}</dd>
                       </div>
                     </dl>
@@ -192,7 +192,7 @@ export default function FundingPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                       <th className="pb-2 font-medium">Source ID</th>
                       <th className="pb-2 font-medium">Name</th>
                       <th className="pb-2 text-right font-medium">Capacity</th>
@@ -202,7 +202,7 @@ export default function FundingPage() {
                       <th className="pb-2 font-medium">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E8EF]">
+                  <tbody className="divide-y divide-[#E8E6F2]">
                     {sources.map((s) => (
                       <tr key={s.source_id}>
                         <td className="py-2 font-mono text-[11px]">{s.source_id}</td>
@@ -233,7 +233,7 @@ export default function FundingPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                       <th className="pb-2 font-medium">Asset</th>
                       <th className="pb-2 font-medium">Linked Source</th>
                       <th className="pb-2 text-right font-medium">Market Value</th>
@@ -241,7 +241,7 @@ export default function FundingPage() {
                       <th className="pb-2 text-right font-medium">Eligible Value</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E8EF]">
+                  <tbody className="divide-y divide-[#E8E6F2]">
                     {collateral.map((c) => (
                       <tr key={c.collateral_id}>
                         <td className="py-2 font-medium">{c.asset_code}</td>

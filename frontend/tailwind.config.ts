@@ -8,28 +8,46 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        brand: {
+          DEFAULT: "#844FC1",
+          dark: "#6B3AA6",
+          light: "#A478D6",
+          soft: "#F3ECFA",
+        },
         navy: {
-          DEFAULT: "#14243A",
-          deep: "#0D1929",
-          muted: "#1E3350",
+          DEFAULT: "#844FC1",
+          deep: "#6B3AA6",
+          muted: "#F3ECFA",
         },
         surface: "#FFFFFF",
-        page: "#F5F7FA",
+        page: "#F8F9FA",
         ink: {
-          DEFAULT: "#1E293B",
-          muted: "#64748B",
+          DEFAULT: "#2E334D",
+          muted: "#6C7293",
         },
         border: {
-          subtle: "#E3E8EF",
+          subtle: "#E8E6F2",
+        },
+        support: {
+          slate: "#6C7293",
+          green: "#21BF06",
+          greenSoft: "#ECFAEA",
+          blue: "#3B86D1",
+          blueSoft: "#ECF4FC",
         },
         status: {
-          success: "#16845B",
-          warning: "#D4932B",
-          danger: "#C54848",
+          success: "#21BF06",
+          warning: "#F59E0B",
+          danger: "#E84C61",
         },
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["var(--font-nunito)", "Nunito", "system-ui", "-apple-system", "sans-serif"],
+      },
+      boxShadow: {
+        soft: "0 4px 20px rgba(132, 79, 193, 0.06)",
+        lift: "0 10px 30px rgba(132, 79, 193, 0.13)",
+        pill: "0 4px 14px rgba(132, 79, 193, 0.25)",
       },
     },
   },

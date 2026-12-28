@@ -11,7 +11,7 @@ export class ApiError extends Error {
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem("liquidityos_session");
+    const raw = window.localStorage.getItem("moneyflow_session");
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return typeof parsed?.access_token === "string" ? parsed.access_token : null;

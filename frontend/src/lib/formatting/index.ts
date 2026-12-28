@@ -44,21 +44,21 @@ export function riskBadgeClass(level: string): string {
     case "failed":
     case "auth_failed":
     case "discrepancy_detected":
-      return "bg-[#FDF2F2] text-[#C54848] border-[#F3CACA]";
+      return "bg-[#FEF0F2] text-[#D1354C] border-[#F8CBD2]";
     case "moderate":
     case "pending":
     case "pending_approval":
     case "warning":
     case "reconciled_with_warnings":
-      return "bg-[#FDF8EE] text-[#9A6712] border-[#EFE0B9]";
+      return "bg-[#FEF7E6] text-[#B4690E] border-[#F9DFA9]";
     case "normal":
     case "approved":
     case "completed":
     case "simulated":
     case "reconciled":
     case "ok":
-      return "bg-[#EEF8F3] text-[#16845B] border-[#C4E4D5]";
+      return "bg-[#ECFAEA] text-[#178F04] border-[#BDEEB5]";
     default:
-      return "bg-slate-100 text-slate-700 border-slate-200";
+      return "bg-[#F3ECFA] text-[#6C7293] border-[#E0D4F2]";
   }
 }

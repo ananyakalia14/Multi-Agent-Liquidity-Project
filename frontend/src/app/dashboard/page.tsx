@@ -44,10 +44,10 @@ import type {
 } from "@/types";
 
 const RISK_COLORS: Record<string, string> = {
-  normal: "#16845B",
-  moderate: "#D4932B",
-  high: "#C54848",
-  critical: "#7F1D1D",
+  normal: "#21BF06",
+  moderate: "#F59E0B",
+  high: "#3B86D1",
+  critical: "#E84C61",
 };
 
 export default function DashboardPage() {
@@ -105,7 +105,7 @@ export default function DashboardPage() {
   }));
 
   return (
-    <AppShell title="Overview Dashboard" breadcrumb="LiquidityOS / Overview">
+    <AppShell title="Overview Dashboard" breadcrumb="MoneyFlow / Overview">
       {loading ? (
         <LoadingState />
       ) : error ? (
@@ -171,24 +171,29 @@ export default function DashboardPage() {
                   <div className="h-72">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={chartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E3E8EF" />
-                        <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#64748B" }} />
+                        <CartesianGrid strokeDasharray="4 4" stroke="#E8E6F2" />
+                        <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6C7293" }} />
                         <YAxis
-                          tick={{ fontSize: 11, fill: "#64748B" }}
+                          tick={{ fontSize: 11, fill: "#6C7293" }}
                           tickFormatter={(v) => formatCompactCurrency(v, currency)}
                         />
                         <Tooltip
                           formatter={(val: number) => formatCurrency(val, currency)}
-                          contentStyle={{ fontSize: 12, borderColor: "#E3E8EF" }}
+                          contentStyle={{ fontSize: 12, borderColor: "#E8E6F2", borderRadius: 12, boxShadow: "0 6px 20px rgba(132,79,193,0.12)" }}
                         />
+                        <defs>
+                          <linearGradient id="mfBalanceGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#844FC1" stopOpacity={0.28} />
+                            <stop offset="95%" stopColor="#3B86D1" stopOpacity={0.02} />
+                          </linearGradient>
+                        </defs>
                         <Area
                           type="monotone"
                           dataKey="closing"
                           name="Closing Balance"
-                          stroke="#14243A"
-                          fill="#14243A"
-                          fillOpacity={0.1}
-                          strokeWidth={2}
+                          stroke="#844FC1"
+                          fill="url(#mfBalanceGrad)"
+                          strokeWidth={2.5}
                         />
                       </AreaChart>
                     </ResponsiveContainer>
@@ -248,18 +253,18 @@ export default function DashboardPage() {
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E3E8EF" />
-                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#64748B" }} />
+                        <CartesianGrid strokeDasharray="4 4" stroke="#E8E6F2" />
+                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6C7293" }} />
                     <YAxis
-                      tick={{ fontSize: 11, fill: "#64748B" }}
+                      tick={{ fontSize: 11, fill: "#6C7293" }}
                       tickFormatter={(v) => formatCompactCurrency(v, currency)}
                     />
                     <Tooltip
                       formatter={(val: number) => formatCurrency(val, currency)}
-                      contentStyle={{ fontSize: 12, borderColor: "#E3E8EF" }}
+                      contentStyle={{ fontSize: 12, borderColor: "#E8E6F2", borderRadius: 12, boxShadow: "0 6px 20px rgba(132,79,193,0.12)" }}
                     />
-                    <Bar dataKey="inflows" name="Inflows" fill="#16845B" radius={[2, 2, 0, 0]} />
-                    <Bar dataKey="outflows" name="Outflows" fill="#D4932B" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="inflows" name="Inflows" fill="#21BF06" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="outflows" name="Outflows" fill="#3B86D1" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -274,7 +279,7 @@ export default function DashboardPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                      <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                         <th className="pb-2 font-medium">Strategy ID</th>
                         <th className="pb-2 font-medium">Method</th>
                         <th className="pb-2 text-right font-medium">Required</th>
@@ -282,7 +287,7 @@ export default function DashboardPage() {
                         <th className="pb-2 font-medium">Feasible</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E3E8EF]">
+                    <tbody className="divide-y divide-[#E8E6F2]">
                       {strategies.slice(0, 5).map((s) => (
                         <tr key={s.strategy_id}>
                           <td className="py-2 font-mono text-[11px]">{s.strategy_id}</td>
@@ -311,14 +316,14 @@ export default function DashboardPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E3E8EF] text-[#64748B]">
+                      <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
                         <th className="pb-2 font-medium">Workflow</th>
                         <th className="pb-2 font-medium">Execution ID</th>
                         <th className="pb-2 font-medium">Status</th>
                         <th className="pb-2 font-medium">Created</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E3E8EF]">
+                    <tbody className="divide-y divide-[#E8E6F2]">
                       {executions.slice(0, 6).map((e) => (
                         <tr key={e.execution_id}>
                           <td className="py-2 uppercase font-medium">{e.workflow_key}</td>
@@ -326,7 +331,7 @@ export default function DashboardPage() {
                           <td className="py-2">
                             <StatusBadge label={e.status} />
                           </td>
-                          <td className="py-2 text-[#64748B]">{formatTimestamp(e.created_at)}</td>
+                          <td className="py-2 text-[#6C7293]">{formatTimestamp(e.created_at)}</td>
                         </tr>
                       ))}
                     </tbody>

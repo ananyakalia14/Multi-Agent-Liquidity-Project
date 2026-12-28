@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     )
 
     # --- Application ---
-    app_name: str = "LiquidityOS"
+    app_name: str = "MoneyFlow"
     app_env: str = "development"
     app_version: str = "0.1.0"
     debug: bool = False
