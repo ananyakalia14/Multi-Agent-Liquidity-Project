@@ -5,7 +5,7 @@ import hashlib
 import json
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urljoin, urlparse
 
 import httpx
@@ -16,7 +16,7 @@ from app.core.config import Settings
 
 
 class LLMConfig(BaseModel):
-    provider: str = "ollama"
+    provider: Literal["ollama"] = "ollama"
     base_url: str = "http://localhost:11434"
     model_name: str = ""
     temperature: float = Field(default=0.1, ge=0.0, le=2.0)
@@ -27,10 +27,11 @@ class LLMConfig(BaseModel):
     cf_access_client_id: str = ""
     # Encrypted at rest; never returned raw by GET endpoints
     cf_access_client_secret_enc: str = ""
+    tunnel_token_enc: str = ""
 
 
 class LLMConfigUpdate(BaseModel):
-    provider: str = "ollama"
+    provider: Literal["ollama"] = "ollama"
     base_url: str = Field(..., min_length=1)
     model_name: str = ""
     temperature: float = Field(default=0.1, ge=0.0, le=2.0)
@@ -38,8 +39,9 @@ class LLMConfigUpdate(BaseModel):
     num_predict: int = Field(default=512, ge=16, le=8192)
     timeout_seconds: float = Field(default=60.0, gt=0.0, le=300.0)
     tool_calling_enabled: bool = True
-    cf_access_client_id: str = ""
+    cf_access_client_id: str | None = None
     cf_access_client_secret: str | None = None
+    tunnel_token: str | None = Field(default=None, max_length=1024)
 
 
 class SSRFValidationError(ValueError):
@@ -69,6 +71,8 @@ def validate_ollama_url(url: str, allowed_hosts_csv: str) -> str:
     host = (parsed.hostname or "").lower()
     if not host:
         raise SSRFValidationError("Ollama Base URL must include a valid hostname.")
+    if parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in ('', '/'):
+        raise SSRFValidationError('Use a base URL without credentials, path, query, or fragment.')
 
     # Explicitly block cloud metadata / link-local ranges
     if host in ("169.254.169.254", "metadata.google.internal") or host.startswith("169.254."):
@@ -76,7 +80,7 @@ def validate_ollama_url(url: str, allowed_hosts_csv: str) -> str:
 
     allowed = [h.strip().lower() for h in allowed_hosts_csv.split(",") if h.strip()]
     if not allowed:
-        return cleaned
+        raise SSRFValidationError('No Ollama hosts are allowed.')
 
     for entry in allowed:
         if entry.startswith("."):
@@ -126,7 +130,16 @@ class OllamaProvider:
         return self._fernet.encrypt(plaintext.encode("utf-8")).decode("utf-8")
 
     def load_config(self) -> LLMConfig:
-        if self._config_path.exists():
+        if self._settings.database_schema == "liquidityos":
+            from sqlalchemy import text
+            from app.db.session import SessionLocal
+            with SessionLocal() as db:
+                raw = db.execute(text(
+                    "SELECT config FROM liquidityos.llm_runtime_settings WHERE id = 1"
+                )).scalar_one_or_none()
+            if raw is not None:
+                return LLMConfig.model_validate(raw)
+        elif self._config_path.exists():
             raw = json.loads(self._config_path.read_text(encoding="utf-8"))
             return LLMConfig.model_validate(raw)
         return LLMConfig(
@@ -135,12 +148,32 @@ class OllamaProvider:
             timeout_seconds=self._settings.ollama_timeout_seconds,
         )
 
-    def save_config(self, update: LLMConfigUpdate) -> LLMConfig:
-        validated_url = validate_ollama_url(update.base_url, self._settings.llm_allowed_hosts)
+    def _validate_endpoint(self, url: str) -> str:
+        validated = validate_ollama_url(url, self._settings.llm_allowed_hosts)
+        if self._settings.app_env.lower() == "production":
+            parsed = urlparse(validated)
+            if parsed.scheme != "https" or parsed.port not in (None, 443):
+                raise SSRFValidationError("Hosted Ollama requires an HTTPS Cloudflare endpoint on port 443.")
+        return validated
+
+    def draft_config(self, update: LLMConfigUpdate) -> LLMConfig:
+        validated_url = self._validate_endpoint(update.base_url)
         current = self.load_config()
-        enc_secret = current.cf_access_client_secret_enc
+        same_origin = validated_url == current.base_url.rstrip("/")
+        client_id = current.cf_access_client_id if same_origin and update.cf_access_client_id is None else (update.cf_access_client_id or "").strip()
+        enc_secret = current.cf_access_client_secret_enc if same_origin and client_id == current.cf_access_client_id else ""
+        enc_token = current.tunnel_token_enc if same_origin else ""
         if update.cf_access_client_secret is not None:
             enc_secret = self._encrypt_secret(update.cf_access_client_secret.strip())
+        if update.tunnel_token is not None:
+            enc_token = self._encrypt_secret(update.tunnel_token.strip())
+
+        if self._settings.app_env.lower() == "production":
+            host = urlparse(validated_url).hostname or ""
+            if host.endswith(".trycloudflare.com") and not enc_token:
+                raise SSRFValidationError("Quick Tunnels require the authenticated local proxy token.")
+            if not enc_token and not (client_id and enc_secret):
+                raise SSRFValidationError("Configure a proxy token or Cloudflare Access service credentials.")
 
         cfg = LLMConfig(
             provider=update.provider,
@@ -151,10 +184,28 @@ class OllamaProvider:
             num_predict=update.num_predict,
             timeout_seconds=update.timeout_seconds,
             tool_calling_enabled=update.tool_calling_enabled,
-            cf_access_client_id=update.cf_access_client_id.strip(),
+            cf_access_client_id=client_id,
             cf_access_client_secret_enc=enc_secret,
+            tunnel_token_enc=enc_token,
         )
-        self._config_path.write_text(cfg.model_dump_json(indent=2), encoding="utf-8")
+        return cfg
+
+    def save_config(self, update: LLMConfigUpdate) -> LLMConfig:
+        cfg = self.draft_config(update)
+        if self._settings.app_env.lower() == "production" and not cfg.model_name:
+            raise SSRFValidationError("Select an installed model before activating the connection.")
+        if self._settings.database_schema == "liquidityos":
+            from sqlalchemy import text
+            from app.db.session import SessionLocal
+            with SessionLocal() as db:
+                db.execute(text("""
+                    INSERT INTO liquidityos.llm_runtime_settings (id, config, updated_at)
+                    VALUES (1, CAST(:cfg AS json), now())
+                    ON CONFLICT (id) DO UPDATE SET config = EXCLUDED.config, updated_at = now()
+                """), {"cfg": cfg.model_dump_json()})
+                db.commit()
+        else:
+            self._config_path.write_text(cfg.model_dump_json(indent=2), encoding="utf-8")
         return cfg
 
     def public_config(self, cfg: LLMConfig | None = None) -> dict[str, Any]:
@@ -170,6 +221,8 @@ class OllamaProvider:
             "tool_calling_enabled": c.tool_calling_enabled,
             "cf_access_client_id_configured": bool(c.cf_access_client_id),
             "cf_access_client_secret_configured": bool(c.cf_access_client_secret_enc),
+            "tunnel_token_configured": bool(c.tunnel_token_enc),
+            "persisted_in_database": self._settings.database_schema == "liquidityos",
         }
 
     def _headers(self, cfg: LLMConfig) -> dict[str, str]:
@@ -178,11 +231,14 @@ class OllamaProvider:
         if cfg.cf_access_client_id and secret:
             headers["CF-Access-Client-Id"] = cfg.cf_access_client_id
             headers["CF-Access-Client-Secret"] = secret
+        token = self._decrypt_secret(cfg.tunnel_token_enc)
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         return headers
 
-    async def list_models(self) -> list[str]:
-        cfg = self.load_config()
-        base_url = validate_ollama_url(cfg.base_url, self._settings.llm_allowed_hosts)
+    async def list_models(self, cfg: LLMConfig | None = None) -> list[str]:
+        cfg = cfg or self.load_config()
+        base_url = self._validate_endpoint(cfg.base_url)
         tags_url = urljoin(base_url.rstrip("/") + "/", "api/tags")
         async with httpx.AsyncClient(timeout=cfg.timeout_seconds, follow_redirects=False) as client:
             resp = await client.get(tags_url, headers=self._headers(cfg))
@@ -212,14 +268,14 @@ class OllamaProvider:
             return {"reachable": False, "status": "ssrf_blocked", "error": str(exc)}
         except httpx.TimeoutException as exc:
             return {"reachable": False, "status": "timeout", "error": str(exc)}
-        except httpx.HTTPError as exc:
-            return {"reachable": False, "status": "unreachable", "error": str(exc)}
+        except (httpx.HTTPError, ValueError):
+            return {"reachable": False, "status": "unreachable", "error": "Check the tunnel URL and authentication."}
 
     def get_chat_model(self, *, format_json: bool = False):
         from langchain_ollama import ChatOllama
 
         cfg = self.load_config()
-        base_url = validate_ollama_url(cfg.base_url, self._settings.llm_allowed_hosts)
+        base_url = self._validate_endpoint(cfg.base_url)
         if not cfg.model_name:
             raise ValueError("Ollama model_name is not configured.")
         kwargs: dict[str, Any] = {
@@ -231,9 +287,9 @@ class OllamaProvider:
         }
         headers = self._headers(cfg)
         if len(headers) > 1:
-            kwargs["client_kwargs"] = {"headers": headers, "timeout": cfg.timeout_seconds}
+            kwargs["client_kwargs"] = {"headers": headers, "timeout": cfg.timeout_seconds, "follow_redirects": False}
         else:
-            kwargs["client_kwargs"] = {"timeout": cfg.timeout_seconds}
+            kwargs["client_kwargs"] = {"timeout": cfg.timeout_seconds, "follow_redirects": False}
         if format_json:
             kwargs["format"] = "json"
         return ChatOllama(**kwargs)

@@ -53,19 +53,52 @@ def get_llm_settings(
 
 
 @router.put("")
-def update_llm_settings(
+async def update_llm_settings(
     body: LLMConfigUpdate,
     provider: Annotated[OllamaProvider, Depends(get_ollama_provider)],
     _user: Annotated[AuthenticatedUser, Depends(require_roles("admin"))],
 ) -> dict[str, Any]:
     try:
+        # Test the draft without changing the active provider. Production requires an installed model.
+        draft = provider.draft_config(body)
+        if provider._settings.app_env.lower() == "production":
+            models = await provider.list_models(draft)
+            if not draft.model_name or draft.model_name not in models:
+                raise SSRFValidationError("Select a model returned by the connected Ollama server.")
         saved = provider.save_config(body)
     except SSRFValidationError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         ) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="Could not validate Ollama connection. Check tunnel and credentials.") from exc
     return provider.public_config(saved)
+
+@router.post("/discover")
+async def discover_draft_models(
+    body: LLMConfigUpdate,
+    provider: Annotated[OllamaProvider, Depends(get_ollama_provider)],
+    _user: Annotated[AuthenticatedUser, Depends(require_roles("admin"))],
+) -> dict[str, Any]:
+    try:
+        draft = provider.draft_config(body)
+        models = await provider.list_models(draft)
+        return {"status": "connected", "models": models, "model_count": len(models)}
+    except SSRFValidationError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(502, "Ollama tunnel unreachable or credentials invalid.") from exc
+
+@router.get("/status")
+def llm_status(
+    provider: Annotated[OllamaProvider, Depends(get_ollama_provider)],
+    _user: Annotated[AuthenticatedUser, Depends(require_roles("treasury_analyst", "treasury_approver", "auditor", "admin"))],
+) -> dict[str, Any]:
+    cfg = provider.load_config()
+    return {"configured": bool(cfg.model_name), "model_name": cfg.model_name,
+            "tool_calling_enabled": cfg.tool_calling_enabled, "timeout_seconds": cfg.timeout_seconds}
+
 
 
 @router.post("/test")

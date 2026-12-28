@@ -17,6 +17,7 @@ import {
   type OrchestrationRunDTO,
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { apiRequest } from "@/lib/api/client";
 import { formatTimestamp } from "@/lib/formatting";
 import type { WorkflowExecution } from "@/types";
 
@@ -38,6 +39,7 @@ export default function WorkflowsPage() {
   const [selectedTitle, setSelectedTitle] = useState<string>("");
   const [mode, setMode] = useState<"analyse_only" | "funding_analysis" | "prepare_approval">("funding_analysis");
   const [includeLLM, setIncludeLLM] = useState(false);
+  const [activeModel, setActiveModel] = useState('');
   const [running, setRunning] = useState(false);
 
   function reload() {
@@ -60,6 +62,16 @@ export default function WorkflowsPage() {
   useEffect(() => {
     reload();
   }, [selectedEntityId]);
+
+  useEffect(() => {
+    if (!session) return;
+    apiRequest<{configured: boolean; model_name: string; tool_calling_enabled: boolean}>("/settings/llm/status")
+      .then((s) => {
+        setActiveModel(s.configured && s.tool_calling_enabled ? s.model_name : "");
+        setIncludeLLM(s.configured && s.tool_calling_enabled);
+      })
+      .catch(() => setActiveModel(""));
+  }, [session]);
 
   async function handleStartOrch() {
     setRunning(true);
@@ -113,7 +125,7 @@ export default function WorkflowsPage() {
                     checked={includeLLM}
                     onChange={(e) => setIncludeLLM(e.target.checked)}
                   />
-                  Include Ollama agent commentary
+                  {activeModel ? `Include ${activeModel} agent commentary` : 'Include Ollama agent commentary (configure in LLM Settings)'}
                 </label>
                 <button
                   onClick={handleStartOrch}

@@ -202,7 +202,7 @@ export const startOrchestration = (payload: {
       method: "POST",
       body: JSON.stringify(payload),
     },
-    180000
+    1230000
   );
 
 export const fetchOrchestrationRuns = (entityId?: string) =>
