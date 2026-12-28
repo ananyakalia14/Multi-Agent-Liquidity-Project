@@ -22,6 +22,7 @@ interface AuthContextValue {
   ready: boolean;
 }
 
+const CLOUD_AUTH = process.env.NEXT_PUBLIC_CLOUD_AUTH === 'true';
 const SESSION_KEY = "moneyflow_session";
 const USERS_KEY = "moneyflow_users";
 
@@ -66,6 +67,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function login(username: string, role: UserRole, password?: string) {
     const cleanUser = username.trim();
+    if (CLOUD_AUTH) {
+      const res = await loginToken(cleanUser, role, password);
+      setSession(res);
+      window.localStorage.setItem(SESSION_KEY, JSON.stringify(res));
+      return;
+    }
     const accounts = readAccounts();
     const existing = accounts.find(
       (a) =>
@@ -93,6 +100,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function signup(username: string, email: string, password: string, role: UserRole) {
+    if (CLOUD_AUTH) throw new Error('Ask your MoneyFlow administrator to grant access.');
     const cleanUser = username.trim();
     const cleanEmail = email.trim().toLowerCase();
     const accounts = readAccounts();

@@ -12,11 +12,13 @@ import {
 import { useAuth } from "@/lib/auth/AuthContext";
 import type { UserRole } from "@/types";
 
+const CLOUD_AUTH = process.env.NEXT_PUBLIC_CLOUD_AUTH === 'true';
+
 export default function LoginPage() {
   const router = useRouter();
   const { session, ready, login, signup } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [username, setUsername] = useState("carol_approver");
+  const [username, setUsername] = useState(CLOUD_AUTH ? "" : "carol_approver");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -115,7 +117,7 @@ export default function LoginPage() {
         </div>
 
         {/* Animated sliding pill tab switcher */}
-        <div className="relative mb-6 grid grid-cols-2 rounded-2xl bg-[#F3ECFA] p-1">
+        {!CLOUD_AUTH && <div className="relative mb-6 grid grid-cols-2 rounded-2xl bg-[#F3ECFA] p-1">
           <div
             className={`absolute inset-y-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-sm transition-all duration-300 ease-out ${
               mode === "signin" ? "left-1" : "left-[calc(50%+3px)]"
@@ -139,20 +141,20 @@ export default function LoginPage() {
           >
             Sign Up
           </button>
-        </div>
+        </div>}
 
         {/* Form */}
         <form key={mode} onSubmit={handleSubmit} className="space-y-3.5 animate-mf-pop">
           <div>
             <label className="mb-1 block text-xs font-bold text-[#2E334D]">
-              {mode === "signin" ? "Username or Email" : "Username"}
+              {CLOUD_AUTH ? "Email" : mode === "signin" ? "Username or Email" : "Username"}
             </label>
             <div className="relative">
               <UserIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6C7293]" />
               <input
                 type="text"
                 required
-                placeholder={mode === "signin" ? "carol_approver" : "your_name"}
+                placeholder={CLOUD_AUTH ? "you@example.com" : mode === "signin" ? "carol_approver" : "your_name"}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className="w-full rounded-xl border border-[#E8E6F2] bg-[#F8F9FA] py-2.5 pr-3 pl-10 text-sm text-[#2E334D] transition-all duration-200 placeholder:text-[#9CA3BD] focus:border-[#844FC1] focus:bg-white focus:ring-4 focus:ring-[#844FC1]/12 focus:outline-none"
@@ -179,14 +181,14 @@ export default function LoginPage() {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-[#2E334D]">
-              Password {mode === "signin" ? <span className="font-normal text-[#6C7293]">(optional for quick demo)</span> : null}
+              Password {!CLOUD_AUTH && mode === "signin" ? <span className="font-normal text-[#6C7293]">(optional for quick demo)</span> : null}
             </label>
             <div className="relative">
               <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6C7293]" />
               <input
                 type="password"
-                required={mode === "signup"}
-                placeholder={mode === "signin" ? "Enter password if registered" : "At least 6 characters"}
+                required={CLOUD_AUTH || mode === "signup"}
+                placeholder={CLOUD_AUTH ? "Enter your password" : mode === "signin" ? "Enter password if registered" : "At least 6 characters"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full rounded-xl border border-[#E8E6F2] bg-[#F8F9FA] py-2.5 pr-3 pl-10 text-sm text-[#2E334D] transition-all duration-200 placeholder:text-[#9CA3BD] focus:border-[#844FC1] focus:bg-white focus:ring-4 focus:ring-[#844FC1]/12 focus:outline-none"
@@ -213,7 +215,7 @@ export default function LoginPage() {
             </div>
           ) : null}
 
-          <div>
+          {!CLOUD_AUTH && <div>
             <label className="mb-1 block text-xs font-bold text-[#2E334D]">Role</label>
             <select
               value={role}
@@ -225,7 +227,7 @@ export default function LoginPage() {
               <option value="auditor">Auditor (Read-Only)</option>
               <option value="admin">Administrator</option>
             </select>
-          </div>
+          </div>}
 
           {error ? (
             <p className="rounded-xl border border-[#F8CBD2] bg-[#FEF0F2] px-3.5 py-2 text-xs font-semibold text-[#D1354C] animate-mf-pop">

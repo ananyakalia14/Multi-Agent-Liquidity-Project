@@ -1,0 +1,10 @@
+.git
+**/.env
+**/.env.*
+**/.venv
+**/node_modules
+**/.next
+**/out
+**/__pycache__
+**/.runtime_llm_settings.json
+**/*.tsbuildinfo

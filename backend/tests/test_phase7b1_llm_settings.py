@@ -109,3 +109,26 @@ def test_llm_settings_endpoints_enforce_admin_rbac(
     )
     assert good.status_code == 200
     assert good.json()["model_name"] == "llama3.2"
+
+
+def test_cloud_tunnel_draft_and_encrypted_proxy_token(tmp_path: Path) -> None:
+    settings = Settings(app_env="production", llm_settings_path=str(tmp_path / "cloud.json"),
+                        llm_settings_encryption_key="unit-test-key", llm_allowed_hosts=".trycloudflare.com")
+    provider = OllamaProvider(settings)
+    base = "https://moneyflow-test.trycloudflare.com"
+    with pytest.raises(SSRFValidationError):
+        provider.draft_config(LLMConfigUpdate(base_url=base, model_name="qwen3:4b"))
+    draft = provider.draft_config(LLMConfigUpdate(base_url=base, model_name="qwen3:4b",
+                                                 tunnel_token="not-a-real-secret-for-testing"))
+    assert provider._headers(draft)["Authorization"] == "Bearer not-a-real-secret-for-testing"
+    assert not (tmp_path / "cloud.json").exists()
+    saved = provider.save_config(LLMConfigUpdate(base_url=base, model_name="qwen3:4b",
+                                                   tunnel_token="not-a-real-secret-for-testing"))
+    assert "not-a-real-secret-for-testing" not in (tmp_path / "cloud.json").read_text()
+    assert provider.public_config(saved)["tunnel_token_configured"]
+    assert provider.draft_config(LLMConfigUpdate(base_url=base, model_name="llama3.2:3b")).tunnel_token_enc
+    with pytest.raises(SSRFValidationError):
+        provider.draft_config(LLMConfigUpdate(base_url="https://new.trycloudflare.com", model_name="qwen3:4b"))
+    with pytest.raises(SSRFValidationError):
+        provider.draft_config(LLMConfigUpdate(base_url="http://moneyflow-test.trycloudflare.com", model_name="qwen3:4b",
+                                              tunnel_token="not-a-real-secret-for-testing"))

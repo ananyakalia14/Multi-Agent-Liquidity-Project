@@ -47,13 +47,15 @@ class BaseAgent:
         self.tool_registry = tool_registry or ToolRegistry()
         self.max_iterations = max_iterations
         self.max_tool_calls = max_tool_calls
-        self.timeout_seconds = timeout_seconds
+        self.timeout_seconds = llm_provider.load_config().timeout_seconds if llm_provider is not None and llm_override is None else timeout_seconds
         self.trace_service = trace_service or TraceService()
 
     def _resolve_model(self) -> Any:
         if self._llm_override is not None:
             model = self._llm_override
         elif self._llm_provider is not None:
+            if not self._llm_provider.load_config().tool_calling_enabled:
+                raise ValueError("Ollama tool calling is disabled. Enable it in LLM Settings.")
             model = self._llm_provider.get_chat_model()
         else:
             raise ValueError(f"Agent '{self.agent_id}' has no LLM provider configured.")

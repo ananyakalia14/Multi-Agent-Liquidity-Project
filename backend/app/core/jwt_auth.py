@@ -8,7 +8,7 @@ import time
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, Request, status
 
 from app.core.config import Settings, get_settings
 
@@ -99,9 +99,15 @@ def decode_access_token(token: str, secret_key: str) -> AuthenticatedUser:
 
 
 def get_current_user(
+    request: Request,
     settings: Annotated[Settings, Depends(get_settings)],
     authorization: Annotated[str | None, Header(alias="Authorization")] = None,
 ) -> AuthenticatedUser:
+    if settings.app_env.lower() == "production":
+        user = getattr(request.state, "cloud_user", None)
+        if user is None:
+            raise HTTPException(401, "Authentication required.")
+        return user
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

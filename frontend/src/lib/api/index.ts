@@ -18,10 +18,10 @@ import type {
   WorkflowExecution,
 } from "@/types";
 
-export const loginToken = (username: string, role: UserRole) =>
+export const loginToken = (username: string, role: UserRole, password?: string) =>
   apiRequest<AuthSession>("/auth/token", {
     method: "POST",
-    body: JSON.stringify({ username, role }),
+    body: JSON.stringify({ username, role, password }),
   });
 
 export const fetchHealth = () =>
@@ -202,7 +202,7 @@ export const startOrchestration = (payload: {
       method: "POST",
       body: JSON.stringify(payload),
     },
-    180000
+    1230000
   );
 
 export const fetchOrchestrationRuns = (entityId?: string) =>

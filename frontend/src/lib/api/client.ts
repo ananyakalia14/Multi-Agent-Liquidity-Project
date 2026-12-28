@@ -45,6 +45,10 @@ export async function apiRequest<T>(
       cache: "no-store",
     });
     if (!response.ok) {
+      if (response.status === 401 && path !== '/auth/token' && typeof window !== 'undefined' && process.env.NEXT_PUBLIC_CLOUD_AUTH === 'true' && window.localStorage.getItem('moneyflow_session')) {
+        window.localStorage.removeItem('moneyflow_session');
+        window.location.assign('/login/');
+      }
       let detail = `HTTP ${response.status}`;
       try {
         const err = await response.json();

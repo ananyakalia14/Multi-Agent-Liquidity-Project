@@ -50,7 +50,7 @@ export function AgentExecutionPanel({
             ...extraBody,
           }),
         },
-        120000
+        315000
       );
       setResult(res);
     } catch (err) {
