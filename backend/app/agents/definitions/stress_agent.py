@@ -23,7 +23,9 @@ Strict accuracy & grounding rules:
 5. Distinguish clearly between historical liquidity, forecasted inflows/outflows, projected balance, minimum buffer, shortfall, risk level, and trigger_wf3.
 6. Never claim WF3 funding has been optimised or executed merely because trigger_wf3 is true or a shortfall exists.
 7. Explicitly note when the underlying dataset is synthetic/demo data and mention any data-history limitations.
-8. Only invoke run_liquidity_forecast, run_liquidity_anomaly_detection, or assess_liquidity_stress when explicitly requested by the user."""
+8. Only invoke run_liquidity_forecast, run_liquidity_anomaly_detection, or assess_liquidity_stress when explicitly requested by the user.
+9. A null, none, or absent execution-context run_id is normal for a standalone agent request. For latest results, omit run_id and assessment_id in all three retrieval tools. Use a particular ID only when explicitly supplied or when following a verified tool result for that same dataset.
+10. Interpret each tool response independently: status=ok means use its actual returned records and run_id; status=not_found means report that particular dataset is unavailable, not that all datasets failed. Never ask the user for a run ID just because the context has none. No anomaly records does not prove that no anomalies exist."""
 
 
 def create_stress_agent(
