@@ -208,3 +208,29 @@ async def test_stress_agent_scope_readonly_and_provider_error(db_session: Sessio
     )
     r_err = await a_err.run(AgentRequest(agent_id=STRESS_AGENT_ID, input="Status?", context=_ctx()))
     assert r_err.status == "failed" and r_err.error_code == "llm_provider_error"
+
+
+@pytest.mark.asyncio
+async def test_stress_lookup_accepts_null_like_ids(db_session: Session) -> None:
+    from app.agents.tools.stress_tools import (
+        GetByRunOrEntityArgs, GetStressAssessmentArgs, build_stress_tool_registry,
+    )
+    entity = "BANK-DEMO-001"
+    for value in (None, "", " null ", "None", "latest"):
+        assert GetByRunOrEntityArgs(entity_id=entity, run_id=value).run_id is None
+        args = GetStressAssessmentArgs(entity_id=entity, run_id=value, assessment_id=value)
+        assert args.run_id is None and args.assessment_id is None
+    assert GetByRunOrEntityArgs(entity_id=entity, run_id="RUN-123").run_id == "RUN-123"
+
+    Base.metadata.create_all(bind=db_session.get_bind())
+    seed_dataset(db_session, generate_synthetic_dataset(seed=42, history_days=45))
+    reg = build_stress_tool_registry(db=db_session, authorised_entity_id=entity)
+    latest = await reg.get("get_stress_assessment").execute_validated(
+        {"entity_id": entity, "run_id": "null", "assessment_id": "None"}
+    )
+    assert latest["status"] == "ok"
+    assert latest["run_id"]
+    missing = await reg.get("get_stress_assessment").execute_validated(
+        {"entity_id": entity, "run_id": "RUN-DOES-NOT-EXIST"}
+    )
+    assert missing["status"] == "not_found"
