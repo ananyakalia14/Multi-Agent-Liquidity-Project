@@ -33,13 +33,28 @@ def _parse_decimal_str(raw: Any, *, field_name: str, default: str | None = None)
     return str(val.quantize(Decimal("0.01")))
 
 
+def _optional_lookup_id(value: Any) -> Any:
+    """Small tool-calling models may serialize JSON null as a string."""
+    if isinstance(value, str):
+        value = value.strip()
+        if value.lower() in ("", "null", "none", "latest"):
+            return None
+    return value
+
+
 class GetByRunOrEntityArgs(BaseModel):
     entity_id: str = Field(..., min_length=1, max_length=128)
     run_id: str | None = Field(
         default=None,
         max_length=128,
-        description="Leave null/omitted to retrieve the latest persisted records; only pass a specific RUN-... ID.",
+        description="Optional filter. Omit or use JSON null for the latest persisted results; never invent an ID.",
     )
+
+
+    @field_validator("run_id", mode="before")
+    @classmethod
+    def normalize_run_id(cls, value: Any) -> Any:
+        return _optional_lookup_id(value)
 
 
 class GetStressAssessmentArgs(BaseModel):
@@ -50,6 +65,12 @@ class GetStressAssessmentArgs(BaseModel):
         max_length=128,
         description="Leave null/omitted to retrieve the latest persisted assessment.",
     )
+
+
+    @field_validator("run_id", "assessment_id", mode="before")
+    @classmethod
+    def normalize_lookup_id(cls, value: Any) -> Any:
+        return _optional_lookup_id(value)
 
 
 class RunForecastArgs(BaseModel):
@@ -179,7 +200,7 @@ def build_stress_tool_registry(
             stmt = stmt.where(AnomalyRecord.run_id == run_id)
         rows = db.execute(stmt.order_by(AnomalyRecord.score.asc()).limit(25)).scalars().all()
         if not rows:
-            return {"status": "not_found", "entity_id": authorised_entity_id, "anomaly_records": []}
+            return {"status": "not_found", "entity_id": authorised_entity_id, "run_id": run_id, "anomaly_records": [], "message": "No persisted anomaly records match this query. This does not establish that an anomaly scan found zero anomalies."}
         return {
             "status": "ok",
             "entity_id": authorised_entity_id,
@@ -243,7 +264,7 @@ def build_stress_tool_registry(
     reg.register(
         RegisteredTool(
             name="get_liquidity_forecast",
-            description="Retrieve existing persisted WF2 forecast results, selected model, and evaluation metrics.",
+            description="Retrieve persisted WF2 forecasts and metrics. Omit run_id to get the latest forecast for this entity; no run ID is required.",
             args_schema=GetByRunOrEntityArgs,
             func=get_liquidity_forecast,
         )
@@ -251,7 +272,7 @@ def build_stress_tool_registry(
     reg.register(
         RegisteredTool(
             name="get_liquidity_anomalies",
-            description="Retrieve existing persisted Isolation Forest anomaly records for the authorised entity.",
+            description="Retrieve persisted anomaly records for this entity. Omit run_id unless the user specifies a particular analysis run.",
             args_schema=GetByRunOrEntityArgs,
             func=get_liquidity_anomalies,
         )
@@ -259,7 +280,7 @@ def build_stress_tool_registry(
     reg.register(
         RegisteredTool(
             name="get_stress_assessment",
-            description="Retrieve an existing persisted WF2 stress assessment by assessment_id, run_id, or latest.",
+            description="Retrieve persisted WF2 stress assessment. Omit both IDs to get the latest entity assessment.",
             args_schema=GetStressAssessmentArgs,
             func=get_stress_assessment,
         )
