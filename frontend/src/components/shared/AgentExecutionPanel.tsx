@@ -5,6 +5,7 @@ import { Bot, Loader2, Send } from "lucide-react";
 import { StructuredOutput } from "@/components/shared/StructuredOutput";
 import { ErrorState, Panel, StatusBadge } from "@/components/shared/ui";
 import { apiRequest } from "@/lib/api/client";
+import { useLlmProviderLabel } from "@/lib/api/useLlmProviderLabel";
 import { useAuth } from "@/lib/auth/AuthContext";
 
 interface AgentRunResult {
@@ -31,6 +32,7 @@ export function AgentExecutionPanel({
   extraBody?: Record<string, unknown>;
 }) {
   const { session, selectedEntityId } = useAuth();
+  const providerInfo = useLlmProviderLabel();
   const [prompt, setPrompt] = useState(defaultPrompt);
   const [result, setResult] = useState<AgentRunResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export function AgentExecutionPanel({
             ...extraBody,
           }),
         },
-        130000
+        120000
       );
       setResult(res);
     } catch (err) {
@@ -64,7 +66,7 @@ export function AgentExecutionPanel({
   return (
     <Panel
       title={title}
-      subtitle="Traceable FastAPI agent backed by configured Groq provider"
+      subtitle={providerInfo.subtitle}
       action={
         <span className="inline-flex items-center gap-1.5 rounded-md border border-[#DFD3EE] bg-[#F5F1FA] px-2 py-0.5 text-[11px] font-medium text-[#5B2D90]">
           <Bot className="h-3.5 w-3.5" />

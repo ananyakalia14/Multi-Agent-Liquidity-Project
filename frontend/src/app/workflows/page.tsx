@@ -19,6 +19,7 @@ import {
   type OrchestrationRunDTO,
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { useLlmProviderLabel } from "@/lib/api/useLlmProviderLabel";
 import { formatTimestamp } from "@/lib/formatting";
 import type { WorkflowExecution } from "@/types";
 
@@ -31,6 +32,7 @@ const WF_LABELS: Record<string, { short: string; title: string }> = {
 
 export default function WorkflowsPage() {
   const { session, selectedEntityId } = useAuth();
+  const providerInfo = useLlmProviderLabel();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [executions, setExecutions] = useState<WorkflowExecution[]>([]);
@@ -41,7 +43,7 @@ export default function WorkflowsPage() {
   const [mode, setMode] = useState<"analyse_only" | "funding_analysis" | "prepare_approval">(
     "funding_analysis"
   );
-  const [includeLLM, setIncludeLLM] = useState(true);
+  const [includeLLM, setIncludeLLM] = useState(false);
   const [running, setRunning] = useState(false);
 
   function reload() {
@@ -142,7 +144,7 @@ export default function WorkflowsPage() {
 
           <Panel
             title="Central Multi-Agent Orchestrator"
-            subtitle="Deterministic WF1 → WF2 → WF3 → WF4 state machine with optional Groq agent commentary"
+            subtitle={`Deterministic WF1 → WF2 → WF3 → WF4 state machine · ${providerInfo.displayLabel} (optional)`}
           >
             {!session ? (
               <p className="text-xs text-[#667085]">
@@ -170,7 +172,7 @@ export default function WorkflowsPage() {
                     onChange={(e) => setIncludeLLM(e.target.checked)}
                     className="h-3.5 w-3.5 rounded border-[#D0D5DD] accent-[#5B2D90]"
                   />
-                  Include Groq agent commentary
+                  {providerInfo.commentaryLabel}
                 </label>
                 <button
                   onClick={handleStartOrch}

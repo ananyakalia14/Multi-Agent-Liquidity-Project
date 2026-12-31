@@ -12,7 +12,9 @@ import {
   Landmark,
   Layers,
   LogOut,
+  Scale,
   Settings,
+  ShieldCheck,
   User,
   Workflow,
 } from "lucide-react";
@@ -23,12 +25,14 @@ import type { Entity } from "@/types";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: BarChart3 },
+  { href: "/studio", label: "Decision Studio", icon: Scale },
   { href: "/liquidity", label: "Liquidity Intelligence", icon: Landmark },
   { href: "/stress", label: "Stress Intelligence", icon: Activity },
   { href: "/funding", label: "Funding Optimisation", icon: Layers },
   { href: "/treasury", label: "Treasury Actions", icon: ClipboardCheck },
   { href: "/workflows", label: "Workflow Monitoring", icon: Workflow },
   { href: "/audit", label: "Audit & Governance", icon: FileSearch },
+  { href: "/governance", label: "Value & Governance", icon: ShieldCheck },
 ];
 
 export function AppShell({
