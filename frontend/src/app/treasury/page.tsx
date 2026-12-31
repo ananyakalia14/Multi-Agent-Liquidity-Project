@@ -134,7 +134,13 @@ export default function TreasuryPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EAECF0]">
-                    {approvals.map((a) => (
+                    {approvals.map((a) => {
+                      const isSelfRequest = Boolean(
+                        session?.username &&
+                          a.requested_by &&
+                          session.username === a.requested_by
+                      );
+                      return (
                       <tr key={a.approval_id} className="hover:bg-[#F9FAFB]">
                         <td className="px-3 py-3 font-mono text-[11px] font-medium text-[#101828]">
                           {a.approval_id}
@@ -148,35 +154,55 @@ export default function TreasuryPage() {
                           <StatusBadge label={a.status} />
                         </td>
                         <td className="px-3 py-3 text-right">
-                          <div className="inline-flex items-center justify-end gap-2">
-                            {a.status === "pending" && canDecide ? (
-                              <>
+                          <div className="flex flex-col items-end gap-1">
+                            <div className="inline-flex items-center justify-end gap-2">
+                              {a.status === "pending" && canDecide ? (
+                                <>
+                                  <button
+                                    disabled={isSelfRequest}
+                                    title={
+                                      isSelfRequest
+                                        ? "You cannot approve or reject your own request. A different authorised approver is required."
+                                        : undefined
+                                    }
+                                    onClick={() => handleDecision(a.approval_id, "approved")}
+                                    className="rounded-md bg-[#067647] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#055F3A] disabled:cursor-not-allowed disabled:opacity-45"
+                                  >
+                                    Approve
+                                  </button>
+                                  <button
+                                    disabled={isSelfRequest}
+                                    title={
+                                      isSelfRequest
+                                        ? "You cannot approve or reject your own request. A different authorised approver is required."
+                                        : undefined
+                                    }
+                                    onClick={() => handleDecision(a.approval_id, "rejected")}
+                                    className="rounded-md border border-[#FECDCA] bg-[#FEF3F2] px-2.5 py-1 text-[11px] font-semibold text-[#B42318] transition-colors hover:bg-[#FEE4E2] disabled:cursor-not-allowed disabled:opacity-45"
+                                  >
+                                    Reject
+                                  </button>
+                                </>
+                              ) : null}
+                              {a.status === "approved" && canSimulate ? (
                                 <button
-                                  onClick={() => handleDecision(a.approval_id, "approved")}
-                                  className="rounded-md bg-[#067647] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#055F3A]"
+                                  onClick={() => handleSimulate(a.approval_id)}
+                                  className="mf-btn-primary px-2.5 py-1 text-[11px]"
                                 >
-                                  Approve
+                                  Simulate Action
                                 </button>
-                                <button
-                                  onClick={() => handleDecision(a.approval_id, "rejected")}
-                                  className="rounded-md border border-[#FECDCA] bg-[#FEF3F2] px-2.5 py-1 text-[11px] font-semibold text-[#B42318] transition-colors hover:bg-[#FEE4E2]"
-                                >
-                                  Reject
-                                </button>
-                              </>
-                            ) : null}
-                            {a.status === "approved" && canSimulate ? (
-                              <button
-                                onClick={() => handleSimulate(a.approval_id)}
-                                className="mf-btn-primary px-2.5 py-1 text-[11px]"
-                              >
-                                Simulate Action
-                              </button>
+                              ) : null}
+                            </div>
+                            {a.status === "pending" && canDecide && isSelfRequest ? (
+                              <span className="max-w-[260px] text-right text-[10px] leading-tight text-[#B54708]">
+                                You cannot approve or reject your own request. A different authorised approver is required.
+                              </span>
                             ) : null}
                           </div>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

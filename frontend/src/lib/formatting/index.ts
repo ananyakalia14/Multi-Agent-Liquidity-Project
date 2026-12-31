@@ -62,7 +62,14 @@ export function riskBadgeClass(level: string): string {
     case "reconciled":
     case "ok":
     case "active":
+    case "feasible":
       return "bg-[#ECFDF3] text-[#067647] border-[#ABEFC6]";
+    case "recommended":
+    case "top_ranked":
+      return "bg-[#F5F1FA] text-[#5B2D90] border-[#DFD3EE]";
+    case "escalation_required":
+    case "infeasible":
+      return "bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]";
     case "running":
     case "liquidity_analysis_completed":
     case "stress_analysis_completed":

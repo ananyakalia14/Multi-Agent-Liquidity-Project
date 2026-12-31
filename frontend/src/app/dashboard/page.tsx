@@ -340,7 +340,7 @@ export default function DashboardPage() {
                             {formatCurrency(s.total_estimated_cost, s.currency)}
                           </td>
                           <td className="px-2 py-2.5">
-                            <StatusBadge label={s.feasible ? "approved" : "high"} />
+                            <StatusBadge label={s.feasible ? "feasible" : "infeasible"} />
                           </td>
                         </tr>
                       ))}

@@ -115,8 +115,25 @@ export const compareFunding = (payload: {
   required_funding: string;
   currency: string;
   evaluate_collateral: boolean;
+  max_settlement_lag_days?: number | null;
+  min_maturity_days?: number | null;
 }) =>
   apiRequest<Record<string, unknown>>("/funding/compare", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const runStressAssessment = (payload: {
+  entity_id: string;
+  projected_closing_balance: string;
+  stress_outflow: string;
+  minimum_buffer: string;
+  moderate_buffer: string;
+  critical_buffer?: string | null;
+  currency: string;
+  anomaly_count: number;
+}) =>
+  apiRequest<Record<string, unknown>>("/stress/assess", {
     method: "POST",
     body: JSON.stringify(payload),
   });
@@ -211,3 +228,20 @@ export const fetchOrchestrationRuns = (entityId?: string) =>
       ? `/orchestrator/runs?entity_id=${encodeURIComponent(entityId)}`
       : "/orchestrator/runs"
   );
+
+export const fetchLlmHealth = () =>
+  apiRequest<Record<string, unknown>>("/settings/llm/health");
+
+export interface AgentTraceSummary {
+  trace_id: string;
+  agent_id: string;
+  status: string;
+  iterations: number;
+  tool_calls_count: number;
+  error_code: string | null;
+  started_at: string;
+  completed_at: string | null;
+}
+
+export const fetchAgentTraces = (limit = 100) =>
+  apiRequest<AgentTraceSummary[]>(`/agents/traces?limit=${limit}`);

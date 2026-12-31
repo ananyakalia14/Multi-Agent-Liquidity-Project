@@ -195,7 +195,7 @@ export default function FundingPage() {
                     >
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-xs font-semibold text-[#101828]">{label}</h3>
-                        <StatusBadge label={data.feasible ? "approved" : "high"} />
+                        <StatusBadge label={data.feasible ? "feasible" : "escalation_required"} />
                       </div>
                       <dl className="grid grid-cols-2 gap-3 text-xs">
                         <div>
