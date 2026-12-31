@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agents.agent_orchestrator import AgentOrchestrator, OrchestrationRequest
-from app.agents.llm.ollama_provider import OllamaProvider
+from app.agents.llm.groq_provider import GroqProvider
 from app.agents.orchestration_models import OrchestrationRun
 from app.core.config import Settings, get_settings
 from app.core.jwt_auth import AuthenticatedUser, require_roles
@@ -48,7 +48,7 @@ async def start_orchestration(
     ],
 ) -> dict[str, Any]:
     orch = AgentOrchestrator()
-    provider = OllamaProvider(settings) if body.include_agent_explanations else None
+    provider = GroqProvider(settings) if body.include_agent_explanations else None
     try:
         run = await orch.run_workflow(db=db, user=user, req=body, llm_provider=provider)
     except PermissionError as exc:

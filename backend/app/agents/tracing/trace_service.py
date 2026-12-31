@@ -18,6 +18,7 @@ SENSITIVE_KEY_PATTERNS = re.compile(
 )
 SECRET_VALUE_PATTERNS = [
     re.compile(r"sk-[A-Za-z0-9_\-]{8,}"),
+    re.compile(r"gsk_[A-Za-z0-9_\-]{8,}"),
     re.compile(r"Bearer\s+[A-Za-z0-9._\-]{10,}", re.IGNORECASE),
     re.compile(r"eyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+"),
 ]

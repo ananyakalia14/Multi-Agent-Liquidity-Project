@@ -10,7 +10,7 @@ from app.agents.definitions.treasury_agent import (
     TREASURY_AGENT_ID,
     create_treasury_agent,
 )
-from app.agents.llm.ollama_provider import OllamaProvider
+from app.agents.llm.groq_provider import GroqProvider
 from app.agents.schemas.agent_context import AgentContext
 from app.agents.schemas.agent_request import AgentRequest
 from app.agents.schemas.agent_result import AgentResult
@@ -40,7 +40,7 @@ async def run_treasury_agent(
     ],
 ) -> AgentResult:
     is_auditor = user.role == "auditor"
-    provider = OllamaProvider(settings)
+    provider = GroqProvider(settings)
     agent = create_treasury_agent(
         db=db,
         authorised_entity_id=body.entity_id,

@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
+import { Search } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import {
   EmptyState,
@@ -41,7 +42,7 @@ export default function AuditPage() {
   });
 
   return (
-    <AppShell title="Audit & Governance" breadcrumb="MoneyFlow / Audit & Governance">
+    <AppShell title="Audit & Governance" breadcrumb="MoneyFlow / Audit & Compliance">
       {loading ? (
         <LoadingState />
       ) : error ? (
@@ -49,50 +50,67 @@ export default function AuditPage() {
       ) : (
         <div className="space-y-6">
           <Panel
-            title="Immutable Audit Trail (Read-Only)"
-            subtitle={`Showing ${filtered.length} of ${logs.length} audit records`}
+            title="Immutable Audit Ledger (Read-Only)"
+            subtitle={`Showing ${filtered.length} of ${logs.length} compliance records · Click any row to inspect payload`}
             action={
-              <input
-                type="text"
-                placeholder="Filter by run ID, actor, event…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="w-64 rounded border border-[#E8E6F2] px-2.5 py-1 text-xs"
-              />
+              <div className="relative">
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#98A2B3]" />
+                <input
+                  type="text"
+                  placeholder="Filter by run ID, actor, event…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="mf-input w-64 py-1.5 pl-8"
+                />
+              </div>
             }
           >
             {filtered.length === 0 ? (
               <EmptyState message="No audit records match your filter." />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full min-w-[780px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
-                      <th className="pb-2 font-medium">Audit ID</th>
-                      <th className="pb-2 font-medium">Event Type</th>
-                      <th className="pb-2 font-medium">Run ID</th>
-                      <th className="pb-2 font-medium">Workflow</th>
-                      <th className="pb-2 font-medium">Actor</th>
-                      <th className="pb-2 font-medium">Transition</th>
-                      <th className="pb-2 font-medium">Timestamp</th>
+                    <tr className="mf-table-head">
+                      <th className="px-3 py-2.5">Audit ID</th>
+                      <th className="px-3 py-2.5">Event Type</th>
+                      <th className="px-3 py-2.5">Run ID</th>
+                      <th className="px-3 py-2.5">Workflow</th>
+                      <th className="px-3 py-2.5">Actor</th>
+                      <th className="px-3 py-2.5">State Transition</th>
+                      <th className="px-3 py-2.5">Timestamp</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8E6F2]">
+                  <tbody className="divide-y divide-[#EAECF0]">
                     {filtered.map((l) => (
                       <tr
                         key={l.audit_id}
                         onClick={() => setSelected(l)}
-                        className="cursor-pointer hover:bg-slate-50"
+                        className="cursor-pointer transition-colors hover:bg-[#F5F1FA]/60"
                       >
-                        <td className="py-2 font-mono text-[11px]">{l.audit_id}</td>
-                        <td className="py-2 font-medium">{l.event_type}</td>
-                        <td className="py-2 font-mono text-[11px]">{l.run_id || "—"}</td>
-                        <td className="py-2 uppercase">{l.workflow_id || "—"}</td>
-                        <td className="py-2">{l.actor}</td>
-                        <td className="py-2 text-[#6C7293]">
-                          {l.previous_state || "—"} → {l.new_state || "—"}
+                        <td className="px-3 py-2.5 font-mono text-[11px] font-medium text-[#5B2D90]">
+                          {l.audit_id}
                         </td>
-                        <td className="py-2 text-[#6C7293]">{formatTimestamp(l.created_at)}</td>
+                        <td className="px-3 py-2.5 font-medium text-[#101828]">{l.event_type}</td>
+                        <td className="px-3 py-2.5 font-mono text-[11px] text-[#344054]">
+                          {l.run_id || "—"}
+                        </td>
+                        <td className="px-3 py-2.5 font-semibold uppercase text-[#475467]">
+                          {l.workflow_id || "—"}
+                        </td>
+                        <td className="px-3 py-2.5 text-[#344054]">{l.actor}</td>
+                        <td className="px-3 py-2.5 text-[#667085]">
+                          <span className="rounded bg-[#F2F4F7] px-1.5 py-0.5 font-mono text-[11px] text-[#344054]">
+                            {l.previous_state || "—"}
+                          </span>
+                          <span className="mx-1.5 text-[#98A2B3]">→</span>
+                          <span className="rounded bg-[#F5F1FA] px-1.5 py-0.5 font-mono text-[11px] text-[#5B2D90]">
+                            {l.new_state || "—"}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-2.5 text-[#667085] tabular-nums">
+                          {formatTimestamp(l.created_at)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -106,17 +124,12 @@ export default function AuditPage() {
               title={`Audit Record — ${selected.audit_id}`}
               subtitle={selected.event_type}
               action={
-                <button
-                  onClick={() => setSelected(null)}
-                  className="rounded border border-[#E8E6F2] px-2.5 py-1 text-xs"
-                >
+                <button onClick={() => setSelected(null)} className="mf-btn-secondary py-1">
                   Close
                 </button>
               }
             >
-              <pre className="max-h-96 overflow-auto rounded bg-[#6B3AA6] p-4 text-xs text-slate-100">
-                {JSON.stringify(selected, null, 2)}
-              </pre>
+              <pre className="mf-code-block">{JSON.stringify(selected, null, 2)}</pre>
             </Panel>
           ) : null}
         </div>

@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.agents.base_agent import BaseAgent
-from app.agents.llm.ollama_provider import OllamaProvider
+from app.agents.llm.groq_provider import GroqProvider
 from app.agents.tools.treasury_tools import build_treasury_tool_registry
 from app.agents.tracing.trace_service import TraceService
 
@@ -30,7 +30,7 @@ def create_treasury_agent(
     authorised_entity_id: str,
     authenticated_user: str,
     authenticated_role: str,
-    llm_provider: OllamaProvider | None = None,
+    llm_provider: GroqProvider | None = None,
     allow_proposal_creation: bool = False,
     allow_simulation_execution: bool = False,
     trace_service: TraceService | None = None,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bot } from "lucide-react";
+import { Bot, Loader2, Send } from "lucide-react";
 import { ErrorState, Panel, StatusBadge } from "@/components/shared/ui";
 import { apiRequest } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -50,7 +50,7 @@ export function AgentExecutionPanel({
             ...extraBody,
           }),
         },
-        315000
+        130000
       );
       setResult(res);
     } catch (err) {
@@ -63,17 +63,21 @@ export function AgentExecutionPanel({
   return (
     <Panel
       title={title}
-      subtitle="Code-based FastAPI agent via configured Ollama provider · Synthetic data environment"
+      subtitle="Traceable FastAPI agent backed by configured Groq provider"
       action={
-        <span className="inline-flex items-center gap-1 text-[11px] text-[#64748B]">
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-[#DFD3EE] bg-[#F5F1FA] px-2 py-0.5 text-[11px] font-medium text-[#5B2D90]">
           <Bot className="h-3.5 w-3.5" />
-          Traceable Tool Calling
+          Tool-Calling Agent
         </span>
       }
     >
       {!session ? (
-        <p className="text-xs text-[#64748B]">
-          Sign in at <a href="/login" className="font-bold text-[#844FC1] underline">/login</a> to invoke this agent.
+        <p className="text-xs text-[#667085]">
+          Sign in at{" "}
+          <a href="/login" className="font-semibold text-[#5B2D90] underline">
+            /login
+          </a>{" "}
+          to invoke this agent.
         </p>
       ) : (
         <div className="space-y-3">
@@ -82,28 +86,51 @@ export function AgentExecutionPanel({
               type="text"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              className="flex-1 rounded-xl border border-[#E8E6F2] bg-[#F8F9FA] px-3.5 py-2.5 text-xs font-medium text-[#2E334D] transition-all duration-200 focus:border-[#844FC1] focus:bg-white focus:outline-none"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !busy && prompt.trim()) run();
+              }}
+              placeholder="Ask the treasury agent…"
+              className="mf-input flex-1"
             />
             <button
               onClick={run}
               disabled={busy || !prompt.trim()}
-              className="rounded-xl bg-[#844FC1] px-4 py-2.5 text-xs font-bold text-white shadow-pill transition-all duration-200 hover:scale-[1.02] hover:bg-[#6B3AA6] active:scale-[0.98] disabled:opacity-60"
+              className="mf-btn-primary shrink-0 px-4"
             >
-              {busy ? "Running Agent…" : "Ask Agent"}
+              {busy ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Running…
+                </>
+              ) : (
+                <>
+                  <Send className="h-3.5 w-3.5" />
+                  Ask Agent
+                </>
+              )}
             </button>
           </div>
+
           {error ? <ErrorState message={error} /> : null}
+
           {result ? (
-            <div className="rounded-2xl border border-[#E8E6F2] bg-[#F8F9FA] p-4 text-xs animate-mf-pop">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[11px] text-[#6C7293]">
-                  Trace: {result.trace_id} · Tools: {result.tool_calls_count} · Iters: {result.iterations}
-                </span>
+            <div className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] animate-mf-pop">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E7EC] bg-white px-4 py-2.5">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#667085]">
+                  <span className="rounded bg-[#F2F4F7] px-1.5 py-0.5 text-[#344054]">
+                    {result.trace_id}
+                  </span>
+                  <span>Tools: {result.tool_calls_count}</span>
+                  <span>·</span>
+                  <span>Iterations: {result.iterations}</span>
+                </div>
                 <StatusBadge label={result.status} />
               </div>
-              <p className="whitespace-pre-wrap text-[#1E293B]">
-                {result.final_output || result.error_message || "No output returned."}
-              </p>
+              <div className="p-4 text-xs leading-relaxed text-[#344054]">
+                <p className="whitespace-pre-wrap">
+                  {result.final_output || result.error_message || "No output returned."}
+                </p>
+              </div>
             </div>
           ) : null}
         </div>

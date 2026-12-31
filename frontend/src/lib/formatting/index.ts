@@ -44,21 +44,34 @@ export function riskBadgeClass(level: string): string {
     case "failed":
     case "auth_failed":
     case "discrepancy_detected":
-      return "bg-[#FEF0F2] text-[#D1354C] border-[#F8CBD2]";
+    case "severe":
+      return "bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]";
     case "moderate":
+    case "medium":
     case "pending":
     case "pending_approval":
+    case "approval_pending":
     case "warning":
     case "reconciled_with_warnings":
-      return "bg-[#FEF7E6] text-[#B4690E] border-[#F9DFA9]";
+      return "bg-[#FFFAEB] text-[#B54708] border-[#FEDF89]";
     case "normal":
+    case "low":
     case "approved":
     case "completed":
     case "simulated":
     case "reconciled":
     case "ok":
-      return "bg-[#ECFAEA] text-[#178F04] border-[#BDEEB5]";
+    case "active":
+      return "bg-[#ECFDF3] text-[#067647] border-[#ABEFC6]";
+    case "running":
+    case "liquidity_analysis_completed":
+    case "stress_analysis_completed":
+    case "funding_analysis_completed":
+    case "simulation_completed":
+    case "partially_completed":
+    case "configured_no_health_url":
+      return "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]";
     default:
-      return "bg-[#F3ECFA] text-[#6C7293] border-[#E0D4F2]";
+      return "bg-[#F5F1FA] text-[#5B2D90] border-[#DFD3EE]";
   }
 }

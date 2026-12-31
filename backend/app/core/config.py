@@ -83,6 +83,10 @@ class Settings(BaseSettings):
     llm_allowed_hosts: str = "localhost,127.0.0.1,.trycloudflare.com"
     llm_settings_path: str = ".runtime_llm_settings.json"
 
+    # --- Hosted inference ---
+    groq_api_key: str = ""
+    groq_model: str = "llama-3.3-70b-versatile"
+    groq_timeout_seconds: float = Field(default=90.0, gt=0, le=120)
     # --- Safety Guardrail ---
     enable_live_banking_execution: bool = False
 

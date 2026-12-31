@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.agents.base_agent import BaseAgent
-from app.agents.llm.ollama_provider import OllamaProvider
+from app.agents.llm.groq_provider import GroqProvider
 from app.agents.tools.funding_tools import build_funding_tool_registry
 from app.agents.tracing.trace_service import TraceService
 
@@ -30,7 +30,7 @@ def create_funding_agent(
     *,
     db: Session,
     authorised_entity_id: str,
-    llm_provider: OllamaProvider | None = None,
+    llm_provider: GroqProvider | None = None,
     allow_optimisation_execution: bool = False,
     parent_run_id: str | None = None,
     trace_service: TraceService | None = None,

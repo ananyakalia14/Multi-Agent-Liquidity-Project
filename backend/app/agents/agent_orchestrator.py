@@ -14,7 +14,7 @@ from app.agents.definitions.funding_agent import create_funding_agent
 from app.agents.definitions.liquidity_agent import create_liquidity_agent
 from app.agents.definitions.stress_agent import create_stress_agent
 from app.agents.definitions.treasury_agent import create_treasury_agent
-from app.agents.llm.ollama_provider import OllamaProvider
+from app.agents.llm.groq_provider import GroqProvider
 from app.agents.orchestration_models import OrchestrationRun
 from app.agents.schemas.agent_context import AgentContext
 from app.agents.schemas.agent_request import AgentRequest
@@ -82,7 +82,7 @@ class OrchestrationRequest(BaseModel):
     approval_id: str | None = Field(default=None, max_length=128)
     include_agent_explanations: bool = Field(
         default=False,
-        description="When true, calls the configured Ollama agents for narrative summaries per stage.",
+        description="When true, calls the configured Groq agents for narrative summaries per stage.",
     )
 
 
@@ -128,7 +128,7 @@ class AgentOrchestrator:
         db: Session,
         user: AuthenticatedUser,
         req: OrchestrationRequest,
-        llm_provider: OllamaProvider | None = None,
+        llm_provider: GroqProvider | None = None,
     ) -> OrchestrationRun:
         # Idempotency check
         if req.idempotency_key:

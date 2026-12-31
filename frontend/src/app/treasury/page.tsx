@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
@@ -7,7 +7,9 @@ import { AgentExecutionPanel } from "@/components/shared/AgentExecutionPanel";
 import {
   EmptyState,
   ErrorState,
+  KpiCard,
   LoadingState,
+  NoticeBanner,
   Panel,
   StatusBadge,
 } from "@/components/shared/ui";
@@ -51,6 +53,10 @@ export default function TreasuryPage() {
     session?.role === "treasury_approver" ||
     session?.role === "admin";
 
+  const pendingCount = approvals.filter((a) => a.status === "pending").length;
+  const approvedCount = approvals.filter((a) => a.status === "approved").length;
+  const rejectedCount = approvals.filter((a) => a.status === "rejected").length;
+
   async function handleDecision(approvalId: string, decision: "approved" | "rejected") {
     if (!window.confirm(`Confirm ${decision.toUpperCase()} for ${approvalId}?`)) return;
     setError(null);
@@ -79,74 +85,81 @@ export default function TreasuryPage() {
   return (
     <AppShell
       title="Treasury Action Centre"
-      breadcrumb="MoneyFlow / Treasury Action Centre"
+      breadcrumb="MoneyFlow / WF4 — Governance & Simulation"
     >
       {loading ? (
         <LoadingState />
       ) : (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center gap-3 rounded-md border border-[#C4E4D5] bg-[#EEF8F3] px-4 py-2.5 text-xs font-medium text-[#21BF06]">
-            <ShieldCheck className="h-4 w-4" />
-            <span>Simulation only</span>
-            <span>•</span>
-            <span>No real money transferred</span>
-            <span>•</span>
+          <div className="flex flex-wrap items-center gap-2.5 rounded-lg border border-[#ABEFC6] bg-[#ECFDF3] px-4 py-2.5 text-xs font-medium text-[#067647]">
+            <ShieldCheck className="h-4 w-4 shrink-0" />
+            <span>Simulation-only governance</span>
+            <span className="text-[#75E0A7]">•</span>
+            <span>No live money transfers</span>
+            <span className="text-[#75E0A7]">•</span>
             <span>No live collateral movement</span>
           </div>
 
           {error ? <ErrorState message={error} /> : null}
-          {notice ? (
-            <div className="rounded border border-[#C4E4D5] bg-[#EEF8F3] px-4 py-2.5 text-xs text-[#21BF06]">
-              {notice}
-            </div>
-          ) : null}
+          {notice ? <NoticeBanner tone="success" message={notice} /> : null}
+
+          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+            <KpiCard title="Pending Approvals" value={String(pendingCount)} tone={pendingCount > 0 ? "warning" : "default"} subtitle="Awaiting human decision" />
+            <KpiCard title="Approved" value={String(approvedCount)} tone="success" subtitle="Ready for simulation" />
+            <KpiCard title="Rejected" value={String(rejectedCount)} tone={rejectedCount > 0 ? "danger" : "default"} subtitle="Declined proposals" />
+            <KpiCard title="Simulated Actions" value={String(actions.length)} subtitle="Audit-logged executions" />
+          </div>
 
           <Panel
             title="Approval Queue"
             subtitle={
               canDecide
-                ? `Signed in as ${session?.username} (${session?.role})`
-                : "Sign in as treasury_approver or admin to approve/reject requests"
+                ? `Signed in as ${session?.username} (${session?.role.replaceAll("_", " ")}) — Separation of duties enforced server-side`
+                : "Sign in as treasury_approver or admin to approve or reject requests"
             }
           >
             {approvals.length === 0 ? (
               <EmptyState message="No approval requests recorded." />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full min-w-[720px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
-                      <th className="pb-2 font-medium">Approval ID</th>
-                      <th className="pb-2 font-medium">Strategy</th>
-                      <th className="pb-2 font-medium">Requested By</th>
-                      <th className="pb-2 font-medium">Decided By</th>
-                      <th className="pb-2 font-medium">Status</th>
-                      <th className="pb-2 font-medium">Actions</th>
+                    <tr className="mf-table-head">
+                      <th className="px-3 py-2.5">Approval ID</th>
+                      <th className="px-3 py-2.5">Strategy</th>
+                      <th className="px-3 py-2.5">Requested By</th>
+                      <th className="px-3 py-2.5">Decided By</th>
+                      <th className="px-3 py-2.5">Status</th>
+                      <th className="px-3 py-2.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8E6F2]">
+                  <tbody className="divide-y divide-[#EAECF0]">
                     {approvals.map((a) => (
-                      <tr key={a.approval_id}>
-                        <td className="py-2.5 font-mono text-[11px]">{a.approval_id}</td>
-                        <td className="py-2.5 font-mono text-[11px]">{a.strategy_id || "—"}</td>
-                        <td className="py-2.5">{a.requested_by}</td>
-                        <td className="py-2.5">{a.decided_by || "—"}</td>
-                        <td className="py-2.5">
+                      <tr key={a.approval_id} className="hover:bg-[#F9FAFB]">
+                        <td className="px-3 py-3 font-mono text-[11px] font-medium text-[#101828]">
+                          {a.approval_id}
+                        </td>
+                        <td className="px-3 py-3 font-mono text-[11px] text-[#475467]">
+                          {a.strategy_id || "—"}
+                        </td>
+                        <td className="px-3 py-3 text-[#344054]">{a.requested_by}</td>
+                        <td className="px-3 py-3 text-[#475467]">{a.decided_by || "—"}</td>
+                        <td className="px-3 py-3">
                           <StatusBadge label={a.status} />
                         </td>
-                        <td className="py-2.5">
-                          <div className="flex items-center gap-2">
+                        <td className="px-3 py-3 text-right">
+                          <div className="inline-flex items-center justify-end gap-2">
                             {a.status === "pending" && canDecide ? (
                               <>
                                 <button
                                   onClick={() => handleDecision(a.approval_id, "approved")}
-                                  className="rounded bg-[#21BF06] px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90"
+                                  className="rounded-md bg-[#067647] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#055F3A]"
                                 >
                                   Approve
                                 </button>
                                 <button
                                   onClick={() => handleDecision(a.approval_id, "rejected")}
-                                  className="rounded bg-[#C54848] px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90"
+                                  className="rounded-md border border-[#FECDCA] bg-[#FEF3F2] px-2.5 py-1 text-[11px] font-semibold text-[#B42318] transition-colors hover:bg-[#FEE4E2]"
                                 >
                                   Reject
                                 </button>
@@ -155,7 +168,7 @@ export default function TreasuryPage() {
                             {a.status === "approved" && canSimulate ? (
                               <button
                                 onClick={() => handleSimulate(a.approval_id)}
-                                className="rounded bg-[#844FC1] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#6B3AA6]"
+                                className="mf-btn-primary px-2.5 py-1 text-[11px]"
                               >
                                 Simulate Action
                               </button>
@@ -176,37 +189,48 @@ export default function TreasuryPage() {
             defaultPrompt="List pending approval requests and summarize simulated treasury actions. Remember simulation only."
           />
 
-          <Panel title="Simulated Treasury Actions" subtitle={`${actions.length} simulation-only records`}>
+          <Panel
+            title="Simulated Treasury Actions"
+            subtitle={`${actions.length} simulation-only record(s)`}
+          >
             {actions.length === 0 ? (
               <EmptyState message="No simulated treasury actions recorded." />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full min-w-[680px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
-                      <th className="pb-2 font-medium">Action ID</th>
-                      <th className="pb-2 font-medium">Approval ID</th>
-                      <th className="pb-2 text-right font-medium">Total Amount</th>
-                      <th className="pb-2 font-medium">Status</th>
-                      <th className="pb-2 font-medium">Live Execution</th>
-                      <th className="pb-2 font-medium">Created</th>
+                    <tr className="mf-table-head">
+                      <th className="px-3 py-2.5">Action ID</th>
+                      <th className="px-3 py-2.5">Approval ID</th>
+                      <th className="px-3 py-2.5 text-right">Total Amount</th>
+                      <th className="px-3 py-2.5">Simulation Status</th>
+                      <th className="px-3 py-2.5">Live Execution</th>
+                      <th className="px-3 py-2.5">Created</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8E6F2]">
+                  <tbody className="divide-y divide-[#EAECF0]">
                     {actions.map((act) => (
-                      <tr key={act.action_id}>
-                        <td className="py-2 font-mono text-[11px]">{act.action_id}</td>
-                        <td className="py-2 font-mono text-[11px]">{act.approval_id || "—"}</td>
-                        <td className="py-2 text-right tabular-nums">
+                      <tr key={act.action_id} className="hover:bg-[#F9FAFB]">
+                        <td className="px-3 py-2.5 font-mono text-[11px] font-medium text-[#101828]">
+                          {act.action_id}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-[11px] text-[#475467]">
+                          {act.approval_id || "—"}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-semibold text-[#101828] tabular-nums">
                           {formatCurrency(act.total_amount, act.currency)}
                         </td>
-                        <td className="py-2">
+                        <td className="px-3 py-2.5">
                           <StatusBadge label={act.simulation_status} />
                         </td>
-                        <td className="py-2 font-medium text-[#21BF06]">
-                          {act.live_execution_permitted ? "Permitted" : "Blocked"}
+                        <td className="px-3 py-2.5">
+                          <StatusBadge
+                            label={act.live_execution_permitted ? "warning" : "ok"}
+                          />
                         </td>
-                        <td className="py-2 text-[#6C7293]">{formatTimestamp(act.created_at)}</td>
+                        <td className="px-3 py-2.5 text-[#667085]">
+                          {formatTimestamp(act.created_at)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

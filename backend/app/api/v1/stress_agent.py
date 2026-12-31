@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.agents.definitions.stress_agent import STRESS_AGENT_ID, create_stress_agent
-from app.agents.llm.ollama_provider import OllamaProvider
+from app.agents.llm.groq_provider import GroqProvider
 from app.agents.schemas.agent_context import AgentContext
 from app.agents.schemas.agent_request import AgentRequest
 from app.agents.schemas.agent_result import AgentResult
@@ -40,7 +40,7 @@ async def run_stress_agent(
 ) -> AgentResult:
     # Auditors are strictly read-only.
     can_execute = body.allow_analytical_execution and user.role != "auditor"
-    provider = OllamaProvider(settings)
+    provider = GroqProvider(settings)
     agent = create_stress_agent(
         db=db,
         authorised_entity_id=body.entity_id,

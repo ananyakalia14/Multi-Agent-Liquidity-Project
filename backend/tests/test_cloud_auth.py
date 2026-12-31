@@ -1,3 +1,4 @@
+import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
@@ -40,3 +41,30 @@ def test_missing_cloud_membership(monkeypatch):
         asyncio.run(cloud_auth._identity({"id": "00000000-0000-4000-8000-000000000001",
                                           "user_metadata": {"role": "admin"}}))
     assert exc.value.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_demo_enrollment_never_grants_admin(monkeypatch):
+    from app.core import cloud_auth
+    monkeypatch.setattr(cloud_auth, "_role_for_user", lambda _: None)
+    with pytest.raises(HTTPException):
+        await cloud_auth._identity({"id":"00000000-0000-4000-8000-000000000001","email_confirmed_at":"confirmed","user_metadata":{"moneyflow_demo_role":"admin"}}, allow_enrollment=True)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("role", ["treasury_analyst","treasury_approver","auditor"])
+async def test_verified_demo_role_provision(monkeypatch, role):
+    from app.core import cloud_auth
+    monkeypatch.setattr(cloud_auth, "_role_for_user", lambda _: None)
+    monkeypatch.setattr(cloud_auth, "_provision_demo_role", lambda uid, candidate: candidate)
+    identity = await cloud_auth._identity({"id":"00000000-0000-4000-8000-000000000001",
+        "email_confirmed_at":"confirmed","user_metadata":{"moneyflow_demo_role":role}}, allow_enrollment=True)
+    assert identity.role == role
+
+@pytest.mark.asyncio
+async def test_existing_admin_membership_cannot_be_overwritten(monkeypatch):
+    from app.core import cloud_auth
+    monkeypatch.setattr(cloud_auth, "_role_for_user", lambda _: "admin")
+    identity = await cloud_auth._identity({"id":"00000000-0000-4000-8000-000000000001",
+        "email_confirmed_at":"confirmed","user_metadata":{"moneyflow_demo_role":"auditor"}}, allow_enrollment=True)
+    assert identity.role == "admin"

@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
-from app.agents.llm.ollama_provider import OllamaProvider
+from app.agents.llm.groq_provider import GroqProvider
 from app.agents.schemas.agent_request import AgentRequest
 from app.agents.schemas.agent_result import AgentResult
 from app.agents.tools.tool_registry import (
@@ -21,7 +21,7 @@ from app.agents.tracing.trace_service import TraceService, redact_text
 
 
 class BaseAgent:
-    """Reusable bounded tool-calling agent built on the shared Phase 7B-1 OllamaProvider."""
+    """Reusable bounded tool-calling agent built on the shared Phase 7B-1 GroqProvider."""
 
     def __init__(
         self,
@@ -29,7 +29,7 @@ class BaseAgent:
         agent_id: str,
         agent_name: str,
         system_prompt: str,
-        llm_provider: OllamaProvider | None = None,
+        llm_provider: GroqProvider | None = None,
         tool_registry: ToolRegistry | None = None,
         max_iterations: int = 4,
         max_tool_calls: int = 8,
@@ -55,7 +55,7 @@ class BaseAgent:
             model = self._llm_override
         elif self._llm_provider is not None:
             if not self._llm_provider.load_config().tool_calling_enabled:
-                raise ValueError("Ollama tool calling is disabled. Enable it in LLM Settings.")
+                raise ValueError("Groq tool calling is disabled. Enable it in LLM Settings.")
             model = self._llm_provider.get_chat_model()
         else:
             raise ValueError(f"Agent '{self.agent_id}' has no LLM provider configured.")
@@ -297,5 +297,5 @@ class BaseAgent:
             return finalize(
                 "failed",
                 error_code="llm_provider_error",
-                error_message=str(exc),
+                error_message="Groq inference failed. Check the model, API key and rate limit.",
             )

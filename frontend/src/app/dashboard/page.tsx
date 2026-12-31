@@ -8,6 +8,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  Legend,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -44,10 +45,17 @@ import type {
 } from "@/types";
 
 const RISK_COLORS: Record<string, string> = {
-  normal: "#21BF06",
-  moderate: "#F59E0B",
-  high: "#3B86D1",
-  critical: "#E84C61",
+  normal: "#0E8A5E",
+  moderate: "#D97706",
+  high: "#DC2626",
+  critical: "#991B1B",
+};
+
+const TOOLTIP_STYLE = {
+  fontSize: 12,
+  borderRadius: 8,
+  borderColor: "#E4E7EC",
+  boxShadow: "0 4px 12px rgba(16, 24, 40, 0.08)",
 };
 
 export default function DashboardPage() {
@@ -112,11 +120,12 @@ export default function DashboardPage() {
         <ErrorState message={error} />
       ) : (
         <div className="space-y-6">
+          {/* Primary liquidity KPIs */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <KpiCard
               title="Total Available Liquidity"
               value={formatCurrency(totalLiquidity, currency)}
-              subtitle={`${accounts.length} active account(s)`}
+              subtitle={`${accounts.length} active account(s) across entity`}
             />
             <KpiCard
               title="Latest Daily Inflows"
@@ -141,7 +150,7 @@ export default function DashboardPage() {
               subtitle={
                 latestStress
                   ? `Shortfall: ${formatCurrency(latestStress.shortfall, latestStress.currency)}`
-                  : "No assessments yet"
+                  : "No assessments recorded"
               }
               tone={
                 latestStress?.risk_level === "critical" || latestStress?.risk_level === "high"
@@ -159,41 +168,51 @@ export default function DashboardPage() {
             />
           </div>
 
+          {/* Primary trend & risk distribution */}
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-            <div className="xl:col-span-2">
+            <div className="min-w-0 xl:col-span-2">
               <Panel
-                title="Historical Liquidity Movement (Last 30 Days)"
-                subtitle="Closing balance from PostgreSQL liquidity_positions"
+                title="Historical Liquidity Position (Last 30 Days)"
+                subtitle="Daily closing balance from liquidity_positions"
               >
                 {chartData.length === 0 ? (
                   <EmptyState message="No historical liquidity positions found." />
                 ) : (
-                  <div className="h-72">
+                  <div className="h-72 w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={chartData}>
-                        <CartesianGrid strokeDasharray="4 4" stroke="#E8E6F2" />
-                        <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6C7293" }} />
+                      <AreaChart data={chartData} margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
+                        <defs>
+                          <linearGradient id="mfBalanceGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#5B2D90" stopOpacity={0.18} />
+                            <stop offset="95%" stopColor="#5B2D90" stopOpacity={0.01} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#EAECF0" vertical={false} />
+                        <XAxis
+                          dataKey="date"
+                          tick={{ fontSize: 11, fill: "#667085" }}
+                          axisLine={{ stroke: "#E4E7EC" }}
+                          tickLine={false}
+                        />
                         <YAxis
-                          tick={{ fontSize: 11, fill: "#6C7293" }}
+                          tick={{ fontSize: 11, fill: "#667085" }}
+                          axisLine={false}
+                          tickLine={false}
                           tickFormatter={(v) => formatCompactCurrency(v, currency)}
                         />
                         <Tooltip
                           formatter={(val: number) => formatCurrency(val, currency)}
-                          contentStyle={{ fontSize: 12, borderColor: "#E8E6F2", borderRadius: 12, boxShadow: "0 6px 20px rgba(132,79,193,0.12)" }}
+                          contentStyle={TOOLTIP_STYLE}
                         />
-                        <defs>
-                          <linearGradient id="mfBalanceGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#844FC1" stopOpacity={0.28} />
-                            <stop offset="95%" stopColor="#3B86D1" stopOpacity={0.02} />
-                          </linearGradient>
-                        </defs>
+                        <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
                         <Area
                           type="monotone"
                           dataKey="closing"
                           name="Closing Balance"
-                          stroke="#844FC1"
+                          stroke="#5B2D90"
                           fill="url(#mfBalanceGrad)"
-                          strokeWidth={2.5}
+                          strokeWidth={2}
+                          activeDot={{ r: 4, fill: "#5B2D90" }}
                         />
                       </AreaChart>
                     </ResponsiveContainer>
@@ -202,39 +221,46 @@ export default function DashboardPage() {
               </Panel>
             </div>
 
-            <Panel title="Liquidity Risk Distribution" subtitle="Count by stress level">
+            <Panel title="Stress Risk Distribution" subtitle="Assessments by severity tier">
               {riskDist.length === 0 ? (
                 <EmptyState message="No stress assessments recorded." />
               ) : (
-                <div className="h-72">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={riskDist}
-                        dataKey="value"
-                        nameKey="name"
-                        innerRadius={55}
-                        outerRadius={85}
-                        paddingAngle={3}
-                      >
-                        {riskDist.map((entry) => (
-                          <Cell
-                            key={entry.name}
-                            fill={RISK_COLORS[entry.name] || "#64748B"}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                    </PieChart>
-                  </ResponsiveContainer>
-                  <div className="flex flex-wrap justify-center gap-3 text-xs">
+                <div className="flex flex-col items-center">
+                  <div className="h-56 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={riskDist}
+                          dataKey="value"
+                          nameKey="name"
+                          innerRadius={56}
+                          outerRadius={82}
+                          paddingAngle={2}
+                          stroke="#FFFFFF"
+                          strokeWidth={2}
+                        >
+                          {riskDist.map((entry) => (
+                            <Cell
+                              key={entry.name}
+                              fill={RISK_COLORS[entry.name] || "#667085"}
+                            />
+                          ))}
+                        </Pie>
+                        <Tooltip contentStyle={TOOLTIP_STYLE} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-[#475467]">
                     {riskDist.map((entry) => (
-                      <span key={entry.name} className="flex items-center gap-1.5 capitalize">
+                      <span key={entry.name} className="inline-flex items-center gap-1.5 capitalize">
                         <span
-                          className="inline-block h-2.5 w-2.5 rounded-full"
-                          style={{ backgroundColor: RISK_COLORS[entry.name] || "#64748B" }}
+                          className="h-2.5 w-2.5 rounded-sm"
+                          style={{ backgroundColor: RISK_COLORS[entry.name] || "#667085" }}
                         />
-                        {entry.name}: {entry.value}
+                        <span>{entry.name}</span>
+                        <span className="font-semibold text-[#101828] tabular-nums">
+                          {entry.value}
+                        </span>
                       </span>
                     ))}
                   </div>
@@ -243,62 +269,77 @@ export default function DashboardPage() {
             </Panel>
           </div>
 
+          {/* Cash flow comparison */}
           <Panel
             title="Daily Inflows vs Outflows (Last 30 Days)"
-            subtitle="Deterministic synthetic cash flows"
+            subtitle="Comparative cash-flow movement across active entity"
           >
             {chartData.length === 0 ? (
               <EmptyState message="No cash-flow records available." />
             ) : (
-              <div className="h-64">
+              <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData}>
-                        <CartesianGrid strokeDasharray="4 4" stroke="#E8E6F2" />
-                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6C7293" }} />
+                  <BarChart data={chartData} margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#EAECF0" vertical={false} />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fontSize: 11, fill: "#667085" }}
+                      axisLine={{ stroke: "#E4E7EC" }}
+                      tickLine={false}
+                    />
                     <YAxis
-                      tick={{ fontSize: 11, fill: "#6C7293" }}
+                      tick={{ fontSize: 11, fill: "#667085" }}
+                      axisLine={false}
+                      tickLine={false}
                       tickFormatter={(v) => formatCompactCurrency(v, currency)}
                     />
                     <Tooltip
                       formatter={(val: number) => formatCurrency(val, currency)}
-                      contentStyle={{ fontSize: 12, borderColor: "#E8E6F2", borderRadius: 12, boxShadow: "0 6px 20px rgba(132,79,193,0.12)" }}
+                      contentStyle={TOOLTIP_STYLE}
                     />
-                    <Bar dataKey="inflows" name="Inflows" fill="#21BF06" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="outflows" name="Outflows" fill="#3B86D1" radius={[6, 6, 0, 0]} />
+                    <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
+                    <Bar dataKey="inflows" name="Inflows" fill="#0E8A5E" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="outflows" name="Outflows" fill="#2E6DA4" radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             )}
           </Panel>
 
+          {/* Bottom operational tables */}
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-            <Panel title="Recent Funding Recommendations" subtitle={`${strategies.length} persisted strategies`}>
+            <Panel
+              title="Recent Funding Recommendations"
+              subtitle={`${strategies.length} persisted optimisation strategies`}
+            >
               {strategies.length === 0 ? (
                 <EmptyState message="No funding strategies recorded." />
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[480px] text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
-                        <th className="pb-2 font-medium">Strategy ID</th>
-                        <th className="pb-2 font-medium">Method</th>
-                        <th className="pb-2 text-right font-medium">Required</th>
-                        <th className="pb-2 text-right font-medium">Est. Cost</th>
-                        <th className="pb-2 font-medium">Feasible</th>
+                      <tr className="mf-table-head">
+                        <th className="px-2 py-2.5">Strategy ID</th>
+                        <th className="px-2 py-2.5">Method</th>
+                        <th className="px-2 py-2.5 text-right">Required</th>
+                        <th className="px-2 py-2.5 text-right">Est. Cost</th>
+                        <th className="px-2 py-2.5">Feasible</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E8E6F2]">
+                    <tbody className="divide-y divide-[#EAECF0]">
                       {strategies.slice(0, 5).map((s) => (
-                        <tr key={s.strategy_id}>
-                          <td className="py-2 font-mono text-[11px]">{s.strategy_id}</td>
-                          <td className="py-2">{s.solver_method}</td>
-                          <td className="py-2 text-right tabular-nums">
+                        <tr key={s.strategy_id} className="hover:bg-[#F9FAFB]">
+                          <td className="px-2 py-2.5 font-mono text-[11px] text-[#344054]">
+                            {s.strategy_id}
+                          </td>
+                          <td className="px-2 py-2.5 text-[#344054]">{s.solver_method}</td>
+                          <td className="px-2 py-2.5 text-right font-medium text-[#101828] tabular-nums">
                             {formatCurrency(s.required_funding, s.currency)}
                           </td>
-                          <td className="py-2 text-right tabular-nums">
+                          <td className="px-2 py-2.5 text-right text-[#344054] tabular-nums">
                             {formatCurrency(s.total_estimated_cost, s.currency)}
                           </td>
-                          <td className="py-2">
+                          <td className="px-2 py-2.5">
                             <StatusBadge label={s.feasible ? "approved" : "high"} />
                           </td>
                         </tr>
@@ -309,29 +350,38 @@ export default function DashboardPage() {
               )}
             </Panel>
 
-            <Panel title="Latest Workflow Activity" subtitle="AgentiQX execution history from PostgreSQL">
+            <Panel
+              title="Latest Workflow Activity"
+              subtitle="Optional AgentiQX execution log"
+            >
               {executions.length === 0 ? (
                 <EmptyState message="No workflow executions recorded." />
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[440px] text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
-                        <th className="pb-2 font-medium">Workflow</th>
-                        <th className="pb-2 font-medium">Execution ID</th>
-                        <th className="pb-2 font-medium">Status</th>
-                        <th className="pb-2 font-medium">Created</th>
+                      <tr className="mf-table-head">
+                        <th className="px-2 py-2.5">Workflow</th>
+                        <th className="px-2 py-2.5">Execution ID</th>
+                        <th className="px-2 py-2.5">Status</th>
+                        <th className="px-2 py-2.5">Created</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E8E6F2]">
+                    <tbody className="divide-y divide-[#EAECF0]">
                       {executions.slice(0, 6).map((e) => (
-                        <tr key={e.execution_id}>
-                          <td className="py-2 uppercase font-medium">{e.workflow_key}</td>
-                          <td className="py-2 font-mono text-[11px]">{e.execution_id}</td>
-                          <td className="py-2">
+                        <tr key={e.execution_id} className="hover:bg-[#F9FAFB]">
+                          <td className="px-2 py-2.5 font-semibold uppercase text-[#101828]">
+                            {e.workflow_key}
+                          </td>
+                          <td className="px-2 py-2.5 font-mono text-[11px] text-[#344054]">
+                            {e.execution_id}
+                          </td>
+                          <td className="px-2 py-2.5">
                             <StatusBadge label={e.status} />
                           </td>
-                          <td className="py-2 text-[#6C7293]">{formatTimestamp(e.created_at)}</td>
+                          <td className="px-2 py-2.5 text-[#667085]">
+                            {formatTimestamp(e.created_at)}
+                          </td>
                         </tr>
                       ))}
                     </tbody>

@@ -10,7 +10,7 @@ from app.agents.definitions.liquidity_agent import (
     LIQUIDITY_AGENT_ID,
     create_liquidity_agent,
 )
-from app.agents.llm.ollama_provider import OllamaProvider
+from app.agents.llm.groq_provider import GroqProvider
 from app.agents.schemas.agent_context import AgentContext
 from app.agents.schemas.agent_request import AgentRequest
 from app.agents.schemas.agent_result import AgentResult
@@ -43,7 +43,7 @@ async def run_liquidity_agent(
 ) -> AgentResult:
     # Auditors are strictly read-only even if allow_reconciliation_execution=true is passed.
     can_execute_recon = body.allow_reconciliation_execution and user.role != "auditor"
-    provider = OllamaProvider(settings)
+    provider = GroqProvider(settings)
     agent = create_liquidity_agent(
         db=db,
         authorised_entity_id=body.entity_id,

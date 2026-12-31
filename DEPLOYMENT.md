@@ -1,23 +1,10 @@
-# MoneyFlow cloud demo
+# MoneyFlow hosted synthetic demo
+Render serves the Next.js static export and FastAPI using a private Supabase PostgreSQL schema. Configure the existing restricted database role and Supabase publishable key; do not use the database owner credentials. Set GROQ_API_KEY in Render's secret environment variables and GROQ_MODEL to a supported tool-calling model. The Groq endpoint is fixed server-side. No local Ollama or tunnel is required. The old persisted tunnel settings are no longer used.
 
-Render serves the Next.js static export and FastAPI from one Docker web service, using a private PostgreSQL schema on Supabase. Redis remains optional and is not provisioned. The default deployment starts with deterministic simulation workflows until an admin connects local Ollama through the LLM Settings page. AgentiQX remains optional and the known WF3 external WAF error is not considered resolved.
+## Authentication and roles
+New accounts use Supabase email/password signup and verification. Users choose analyst, approver or read-only auditor for the synthetic demo. On first verified login, only the private MoneyFlow membership is provisioned through the restricted database function. Existing memberships are never overwritten. Admin must be assigned separately. No real banking execution is permitted. Keep Supabase Auth confirmation enabled; configure the MoneyFlow login URL as an allowed redirect without removing existing project URLs.
 
-## Required Supabase setup
-Create a private schema named `liquidityos`, with a restricted PostgreSQL login that has USAGE/CREATE on that schema, no rights on unrelated tables, and search_path set to this schema. Do not expose it via the Supabase Data API. Create `liquidityos.app_memberships(user_id uuid primary key, role text, created_at timestamptz)` as a separate privileged owner. Grant the application SELECT only and restrict roles to treasury_analyst, treasury_approver, auditor, admin. Add memberships using confirmed Supabase Auth user IDs. No public self-registration grants MoneyFlow access.
+Migration for the verified demo membership function: see `supabase/migrations/moneyflow_verified_demo_signup.sql` (apply as a privileged owner, not through the restricted app login).
 
-Set DATABASE_URL using the Supabase session pooler address, the restricted user's credentials, psycopg3 (`postgresql+psycopg://`), and SSL (`sslmode=require`). Configure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. Keep secrets outside version control. Do not use the main database owner credentials. The Docker entrypoint applies the existing Alembic migrations and idempotent synthetic seed before startup.
-
-Production backend verifies Supabase user tokens with Auth and resolves the private membership on each request. Public login requires email/password, never chooses a privileged role from a browser request. Auditors are read-only; service routes use separate key/signature authentication. Never enable live banking execution. Configure a reachable, approved Ollama host separately when needed; local settings files are ephemeral on free Render.
-
-Deployment checks: GET /api/v1/ready should return 200; GET /api/v1/entities without a token should return 401; log in with a confirmed and authorized account and verify the demo entity, deterministic workflows, and approval identity. Free compute may be too small for concurrent ML or MILP workloads; benchmark before using this as more than a demo.
-
-## Connect local Ollama to the hosted app
-
-1. On your Windows PC, open a terminal and run `ollama serve` if Ollama is not already running. Confirm the installed models with `ollama list`.
-2. In the repository, run `python scripts/ollama_tunnel_proxy.py`. It displays a generated bearer access token and listens only on 127.0.0.1:11435. Keep that terminal open. You may set OLLAMA_TUNNEL_TOKEN beforehand to use an existing strong token.
-3. In another terminal run `cloudflared tunnel --url http://127.0.0.1:11435`. Do not tunnel Ollama's unprotected port 11434. Copy the HTTPS URL.
-4. Sign in to MoneyFlow as an authorized admin, navigate to LLM Settings, paste the HTTPS URL and protected proxy token, and select **Connect & discover models**.
-5. Select an installed model and click **Activate model for all agents**. Test prompt generation and tool calling. The encrypted configuration is saved in the private Supabase schema and survives Render restarts.
-6. Open the workflow orchestrator. It enables the configured LLM commentary by default, but authoritative calculations and approval gates stay deterministic. Individual agent panels use the same model.
-
-Quick Tunnels are temporary; an operating PC, Ollama, the proxy and cloudflared are required. When the tunnel or token changes, reconnect and reselect the model. For stable production use, configure a named tunnel and Cloudflare Access service credentials, and allow-list the specific hostname in LLM_ALLOWED_HOSTS. Keep credentials out of Git and never expose port 11434 directly.
+## Verification
+The Render Docker build runs authentication/provider and WF1/WF2 regression tests before starting the service. Confirm /api/v1/ready returns 200 and unauthenticated protected routes return 401. After signing in, the admin AI Model Settings page exposes connection, prompt and tool-call diagnostics. Verify WF1–WF4 agents and the deterministic approval gates using synthetic records. The free service may cold-start and Groq free quotas are subject to provider limits.

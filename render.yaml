@@ -61,9 +61,7 @@ services:
         value: 'https://app.agentiqx.io/api/v1/run/{flow_id}?stream=false'
       - key: AGENTIQX_OLLAMA_REFERENCE_INVOKE_URL
         value: 'https://app.agentiqx.io/api/v1/run/{flow_id}?stream=false'
-      - key: OLLAMA_DEFAULT_MODEL
-        value: ''
-      - key: LLM_ALLOWED_HOSTS
-        value: '.trycloudflare.com'
-      - key: LLM_SETTINGS_ENCRYPTION_KEY
-        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile

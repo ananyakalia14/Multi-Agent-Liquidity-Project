@@ -51,7 +51,7 @@ def create_app() -> FastAPI:
             if path.startswith(prefix + "/"):
                 relative = path[len(prefix):]
                 # These service endpoints perform their own key/signature verification.
-                public_paths = {"/health", "/ready", "/auth/token"}
+                public_paths = {"/health", "/ready", "/auth/token", "/auth/signup"}
                 service_path = relative.startswith(("/agent-tools/", "/webhooks/agentiqx/"))
                 if relative not in public_paths and not service_path and request.method != "OPTIONS":
                     auth = request.headers.get("Authorization", "")

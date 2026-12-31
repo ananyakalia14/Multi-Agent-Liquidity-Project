@@ -30,6 +30,25 @@ class TokenIssueRequest(BaseModel):
     password: str | None = Field(default=None, max_length=1024)
 
 
+class SignupRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=254)
+    password: str = Field(..., min_length=8, max_length=1024)
+    role: Literal["treasury_analyst", "treasury_approver", "auditor"]
+
+
+@router.post("/auth/signup", status_code=201)
+async def signup(body: SignupRequest, settings: Annotated[Settings, Depends(get_settings)]):
+    if settings.app_env.lower() != "production":
+        raise HTTPException(503, "Hosted Supabase Auth is required for signup.")
+    from app.core.cloud_auth import signup_cloud
+    return await signup_cloud(body.email, body.password, body.role, settings)
+
+
+@router.get("/auth/me")
+def auth_me(user: Annotated[AuthenticatedUser, Depends(require_roles("treasury_analyst", "treasury_approver", "auditor", "admin"))]):
+    return {"username": user.username, "role": user.role}
+
+
 class ApprovalDecisionRequest(BaseModel):
     decision: Literal["approved", "rejected"]
     decision_notes: str | None = Field(default=None, max_length=1000)
