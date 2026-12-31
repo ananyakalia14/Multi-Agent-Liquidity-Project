@@ -19,7 +19,7 @@ COPY backend/alembic.ini ./
 COPY backend/alembic ./alembic
 RUN pip install .[dev]
 COPY backend/tests ./tests
-RUN FRONTEND_DIR= python -m pytest -q tests/test_cloud_auth.py tests/test_phase7b1_llm_settings.py tests/test_phase7b3_liquidity_agent.py tests/test_phase7b4_stress_agent.py
+RUN FRONTEND_DIR= python -m pytest -q tests/test_cloud_auth.py tests/test_phase7b1_llm_settings.py tests/test_phase7b3_liquidity_agent.py tests/test_phase7b4_stress_agent.py tests/test_groq_agent_smoke.py
 COPY --from=frontend /web/out ./frontend
 RUN useradd --system --create-home --uid 10001 moneyflow && chown -R moneyflow:moneyflow /app
 USER moneyflow
