@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, Save } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { StructuredOutput } from "@/components/shared/StructuredOutput";
 import { ErrorState, NoticeBanner, Panel, StatusBadge } from "@/components/shared/ui";
 import { apiRequest } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -363,7 +364,21 @@ export default function LLMSettingsPage() {
                 <StatusBadge label={String(diag.status || (diag.reachable ? "ok" : "failed"))} />
               }
             >
-              <pre className="mf-code-block">{JSON.stringify(diag, null, 2)}</pre>
+              <div className="space-y-4">
+                {typeof diag.response_text === "string" || typeof diag.final_response === "string" ? (
+                  <div className="rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] p-4">
+                    <StructuredOutput
+                      content={String(diag.response_text || diag.final_response)}
+                    />
+                  </div>
+                ) : null}
+                <details open={typeof diag.response_text !== "string" && typeof diag.final_response !== "string"}>
+                  <summary className="cursor-pointer text-xs font-semibold text-[#667085] hover:text-[#101828]">
+                    Raw Diagnostic JSON
+                  </summary>
+                  <pre className="mf-code-block mt-2">{JSON.stringify(diag, null, 2)}</pre>
+                </details>
+              </div>
             </Panel>
           ) : null}
         </div>

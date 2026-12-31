@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, Loader2, Play } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { StructuredOutput } from "@/components/shared/StructuredOutput";
 import {
   EmptyState,
   ErrorState,
@@ -314,7 +315,39 @@ export default function WorkflowsPage() {
                 </button>
               }
             >
-              <pre className="mf-code-block">{JSON.stringify(selected, null, 2)}</pre>
+              <div className="space-y-4">
+                {(() => {
+                  const stages = (selected as { stages?: Record<string, { agent_commentary?: { output?: string; trace_id?: string } }> })?.stages;
+                  if (!stages) return null;
+                  const entries = Object.entries(stages).filter(([, s]) => Boolean(s?.agent_commentary?.output));
+                  if (entries.length === 0) return null;
+                  return (
+                    <div className="space-y-3">
+                      {entries.map(([key, stage]) => (
+                        <div key={key} className="rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] p-4">
+                          <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#E4E7EC] pb-2">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-[#5B2D90]">
+                              {key} Agent Commentary
+                            </span>
+                            {stage.agent_commentary?.trace_id ? (
+                              <span className="rounded bg-[#F2F4F7] px-1.5 py-0.5 font-mono text-[10px] text-[#344054]">
+                                {stage.agent_commentary.trace_id}
+                              </span>
+                            ) : null}
+                          </div>
+                          <StructuredOutput content={stage.agent_commentary?.output || ""} />
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+                <details className="group">
+                  <summary className="cursor-pointer text-xs font-semibold text-[#667085] hover:text-[#101828]">
+                    Raw JSON Payload
+                  </summary>
+                  <pre className="mf-code-block mt-2">{JSON.stringify(selected, null, 2)}</pre>
+                </details>
+              </div>
             </Panel>
           ) : null}
         </div>
