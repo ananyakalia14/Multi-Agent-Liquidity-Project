@@ -1,8 +1,10 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
+import { Loader2, Play } from "lucide-react";
 import {
   CartesianGrid,
+  Legend,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -15,6 +17,7 @@ import { AgentExecutionPanel } from "@/components/shared/AgentExecutionPanel";
 import {
   EmptyState,
   ErrorState,
+  KpiCard,
   LoadingState,
   Panel,
   StatusBadge,
@@ -30,6 +33,13 @@ import {
 import { formatCompactCurrency, formatCurrency } from "@/lib/formatting";
 import type { AnomalyRecord, ModelVersion, StressAssessment } from "@/types";
 
+const TOOLTIP_STYLE = {
+  fontSize: 12,
+  borderRadius: 8,
+  borderColor: "#E4E7EC",
+  boxShadow: "0 4px 12px rgba(16, 24, 40, 0.08)",
+};
+
 export default function StressPage() {
   const { selectedEntityId } = useAuth();
   const [loading, setLoading] = useState(true);
@@ -37,6 +47,7 @@ export default function StressPage() {
   const [horizon, setHorizon] = useState<1 | 3 | 7 | 14>(7);
   const [forecast, setForecast] = useState<Record<string, unknown> | null>(null);
   const [forecastBusy, setForecastBusy] = useState(false);
+  const [anomalyBusy, setAnomalyBusy] = useState(false);
   const [anomalies, setAnomalies] = useState<AnomalyRecord[]>([]);
   const [models, setModels] = useState<ModelVersion[]>([]);
   const [assessments, setAssessments] = useState<StressAssessment[]>([]);
@@ -77,22 +88,34 @@ export default function StressPage() {
   }
 
   async function handleRunAnomalies() {
+    setAnomalyBusy(true);
     setError(null);
     try {
       await runAnomalyDetection(selectedEntityId);
       reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Anomaly detection failed");
+    } finally {
+      setAnomalyBusy(false);
     }
   }
 
   const forecastRows = (forecast?.forecasts as Array<Record<string, string>> | undefined) || [];
-  const evalInflows = (forecast?.evaluation_metrics as Record<string, { candidates?: Record<string, { metrics?: Record<string, number> }> }> | undefined)?.inflows?.candidates;
+  const evalInflows = (
+    forecast?.evaluation_metrics as
+      | Record<string, { candidates?: Record<string, { metrics?: Record<string, number> }> }>
+      | undefined
+  )?.inflows?.candidates;
+
+  const latestStress = assessments[0];
+  const highAnomalies = anomalies.filter(
+    (a) => a.severity === "high" || a.severity === "critical"
+  ).length;
 
   return (
     <AppShell
       title="Stress Intelligence"
-      breadcrumb="MoneyFlow / Stress Intelligence"
+      breadcrumb="MoneyFlow / WF2 — Stress Intelligence"
     >
       {loading ? (
         <LoadingState />
@@ -100,38 +123,79 @@ export default function StressPage() {
         <div className="space-y-6">
           {error ? <ErrorState message={error} /> : null}
 
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <KpiCard
+              title="Latest Stress Classification"
+              value={latestStress ? latestStress.risk_level.toUpperCase() : "—"}
+              subtitle={
+                latestStress
+                  ? `Stressed balance: ${formatCurrency(latestStress.stressed_balance, latestStress.currency)}`
+                  : "No stress assessment recorded"
+              }
+              tone={
+                latestStress?.risk_level === "critical" || latestStress?.risk_level === "high"
+                  ? "danger"
+                  : latestStress?.risk_level === "moderate"
+                  ? "warning"
+                  : "success"
+              }
+            />
+            <KpiCard
+              title="Detected Anomalies"
+              value={String(anomalies.length)}
+              subtitle={`${highAnomalies} high / critical severity`}
+              tone={highAnomalies > 0 ? "warning" : "success"}
+            />
+            <KpiCard
+              title="Registered ML Models"
+              value={String(models.length)}
+              subtitle="ETS, ARIMA & XGBoost model versions"
+            />
+          </div>
+
           <Panel
             title="ML Liquidity Forecasting (ETS / ARIMA / XGBoost vs Naive)"
             subtitle="Evaluated chronologically on PostgreSQL daily history"
             action={
-              <div className="flex items-center gap-2">
+              <>
                 <select
                   value={horizon}
                   onChange={(e) => setHorizon(Number(e.target.value) as 1 | 3 | 7 | 14)}
-                  className="rounded border border-[#E8E6F2] bg-white px-2 py-1 text-xs"
+                  className="mf-select py-1.5"
                 >
-                  <option value={1}>1 day</option>
-                  <option value={3}>3 days</option>
-                  <option value={7}>7 days</option>
-                  <option value={14}>14 days</option>
+                  <option value={1}>1-day horizon</option>
+                  <option value={3}>3-day horizon</option>
+                  <option value={7}>7-day horizon</option>
+                  <option value={14}>14-day horizon</option>
                 </select>
                 <button
                   onClick={handleRunForecast}
                   disabled={forecastBusy}
-                  className="rounded bg-[#844FC1] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#6B3AA6] disabled:opacity-60"
+                  className="mf-btn-primary"
                 >
-                  {forecastBusy ? "Training & Evaluating…" : "Run Forecast"}
+                  {forecastBusy ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Training…
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-3.5 w-3.5" />
+                      Run Forecast
+                    </>
+                  )}
                 </button>
-              </div>
+              </>
             }
           >
             {forecastRows.length === 0 ? (
-              <EmptyState message="Click 'Run Forecast' to execute live ETS, ARIMA, and XGBoost evaluation." />
+              <EmptyState message="Select a horizon and click 'Run Forecast' to execute live ETS, ARIMA, and XGBoost evaluation." />
             ) : (
-              <div className="space-y-4">
-                <div className="h-64">
+              <div className="space-y-5">
+                <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart
+                      margin={{ top: 8, right: 16, left: 4, bottom: 4 }}
                       data={forecastRows.map((r) => ({
                         date: r.forecast_date,
                         inflows: Number(r.predicted_inflows),
@@ -139,42 +203,75 @@ export default function StressPage() {
                         balance: Number(r.predicted_balance),
                       }))}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E8E6F2" />
-                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6C7293" }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#EAECF0" vertical={false} />
+                      <XAxis
+                        dataKey="date"
+                        tick={{ fontSize: 11, fill: "#667085" }}
+                        axisLine={{ stroke: "#E4E7EC" }}
+                        tickLine={false}
+                      />
                       <YAxis
-                        tick={{ fontSize: 11, fill: "#6C7293" }}
+                        tick={{ fontSize: 11, fill: "#667085" }}
+                        axisLine={false}
+                        tickLine={false}
                         tickFormatter={(v) => formatCompactCurrency(v)}
                       />
-                      <Tooltip formatter={(val: number) => formatCurrency(val)} />
-                      <Line type="monotone" dataKey="inflows" stroke="#21BF06" strokeWidth={2} name="Predicted Inflows" />
-                      <Line type="monotone" dataKey="outflows" stroke="#C54848" strokeWidth={2} name="Predicted Outflows" />
-                      <Line type="monotone" dataKey="balance" stroke="#844FC1" strokeWidth={2} name="Projected Balance" />
+                      <Tooltip
+                        formatter={(val: number) => formatCurrency(val)}
+                        contentStyle={TOOLTIP_STYLE}
+                      />
+                      <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
+                      <Line
+                        type="monotone"
+                        dataKey="balance"
+                        stroke="#5B2D90"
+                        strokeWidth={2.5}
+                        dot={{ r: 3 }}
+                        name="Projected Balance"
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="inflows"
+                        stroke="#0E8A5E"
+                        strokeWidth={2}
+                        dot={{ r: 2.5 }}
+                        name="Predicted Inflows"
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="outflows"
+                        stroke="#DC2626"
+                        strokeWidth={2}
+                        strokeDasharray="4 3"
+                        dot={{ r: 2.5 }}
+                        name="Predicted Outflows"
+                      />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
 
                 {evalInflows ? (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
+                    <table className="w-full min-w-[460px] text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
-                          <th className="pb-2 font-medium">Candidate Model (Inflows)</th>
-                          <th className="pb-2 text-right font-medium">MAE</th>
-                          <th className="pb-2 text-right font-medium">RMSE</th>
-                          <th className="pb-2 text-right font-medium">WAPE %</th>
+                        <tr className="mf-table-head">
+                          <th className="px-3 py-2.5">Candidate Model (Inflows)</th>
+                          <th className="px-3 py-2.5 text-right">MAE</th>
+                          <th className="px-3 py-2.5 text-right">RMSE</th>
+                          <th className="px-3 py-2.5 text-right">WAPE %</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E8E6F2]">
+                      <tbody className="divide-y divide-[#EAECF0]">
                         {Object.entries(evalInflows).map(([name, info]) => (
-                          <tr key={name}>
-                            <td className="py-2 font-medium">{name}</td>
-                            <td className="py-2 text-right tabular-nums">
+                          <tr key={name} className="hover:bg-[#F9FAFB]">
+                            <td className="px-3 py-2.5 font-semibold text-[#101828]">{name}</td>
+                            <td className="px-3 py-2.5 text-right text-[#344054] tabular-nums">
                               {info.metrics?.mae?.toLocaleString() ?? "—"}
                             </td>
-                            <td className="py-2 text-right tabular-nums">
+                            <td className="px-3 py-2.5 text-right text-[#344054] tabular-nums">
                               {info.metrics?.rmse?.toLocaleString() ?? "—"}
                             </td>
-                            <td className="py-2 text-right tabular-nums">
+                            <td className="px-3 py-2.5 text-right font-medium text-[#5B2D90] tabular-nums">
                               {info.metrics?.wape_pct !== undefined
                                 ? `${info.metrics.wape_pct.toFixed(2)}%`
                                 : "—"}
@@ -197,13 +294,21 @@ export default function StressPage() {
 
           <Panel
             title="Isolation Forest Anomaly Explorer"
-            subtitle="Statistical anomalies do not establish confirmed fraud."
+            subtitle="Statistical outliers only — does not establish confirmed fraud"
             action={
               <button
                 onClick={handleRunAnomalies}
-                className="rounded border border-[#844FC1] px-3 py-1.5 text-xs font-medium text-[#844FC1] hover:bg-slate-50"
+                disabled={anomalyBusy}
+                className="mf-btn-brand-outline"
               >
-                Run Anomaly Detection
+                {anomalyBusy ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Scanning…
+                  </>
+                ) : (
+                  "Run Anomaly Detection"
+                )}
               </button>
             }
           >
@@ -211,30 +316,38 @@ export default function StressPage() {
               <EmptyState message="No anomaly records persisted yet." />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full min-w-[740px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
-                      <th className="pb-2 font-medium">Date</th>
-                      <th className="pb-2 font-medium">Type</th>
-                      <th className="pb-2 font-medium">Severity</th>
-                      <th className="pb-2 text-right font-medium">Score</th>
-                      <th className="pb-2 text-right font-medium">Observed</th>
-                      <th className="pb-2 font-medium">Explanation</th>
+                    <tr className="mf-table-head">
+                      <th className="px-3 py-2.5">Date</th>
+                      <th className="px-3 py-2.5">Type</th>
+                      <th className="px-3 py-2.5">Severity</th>
+                      <th className="px-3 py-2.5 text-right">Score</th>
+                      <th className="px-3 py-2.5 text-right">Observed Amount</th>
+                      <th className="px-3 py-2.5">Explanation</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8E6F2]">
+                  <tbody className="divide-y divide-[#EAECF0]">
                     {anomalies.slice(0, 20).map((a) => (
-                      <tr key={a.anomaly_id}>
-                        <td className="py-2">{a.detected_date}</td>
-                        <td className="py-2 font-medium">{a.anomaly_type}</td>
-                        <td className="py-2">
+                      <tr key={a.anomaly_id} className="align-top hover:bg-[#F9FAFB]">
+                        <td className="whitespace-nowrap px-3 py-3 text-[#475467] tabular-nums">
+                          {a.detected_date}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-3 font-medium text-[#101828]">
+                          {a.anomaly_type}
+                        </td>
+                        <td className="px-3 py-3">
                           <StatusBadge label={a.severity} />
                         </td>
-                        <td className="py-2 text-right font-mono">{a.score || "—"}</td>
-                        <td className="py-2 text-right tabular-nums">
+                        <td className="px-3 py-3 text-right font-mono text-[11px] text-[#344054]">
+                          {a.score || "—"}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-3 text-right font-medium text-[#101828] tabular-nums">
                           {formatCurrency(a.observed_amount, a.currency)}
                         </td>
-                        <td className="py-2 text-[#6C7293]">{a.description}</td>
+                        <td className="max-w-sm px-3 py-3 leading-relaxed text-[#475467]">
+                          {a.description}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -243,35 +356,42 @@ export default function StressPage() {
             )}
           </Panel>
 
-          <Panel title="Stress Assessments & Model Registry" subtitle={`${models.length} model versions persisted`}>
+          <Panel
+            title="Stress Assessments & Scenario Outcomes"
+            subtitle={`${models.length} model versions persisted in registry`}
+          >
             {assessments.length === 0 ? (
               <EmptyState message="No stress assessments recorded." />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full min-w-[600px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E8E6F2] text-[#6C7293]">
-                      <th className="pb-2 font-medium">Run ID</th>
-                      <th className="pb-2 font-medium">Risk Level</th>
-                      <th className="pb-2 text-right font-medium">Stressed Balance</th>
-                      <th className="pb-2 text-right font-medium">Shortfall</th>
-                      <th className="pb-2 font-medium">Trigger WF3</th>
+                    <tr className="mf-table-head">
+                      <th className="px-3 py-2.5">Run ID</th>
+                      <th className="px-3 py-2.5">Risk Level</th>
+                      <th className="px-3 py-2.5 text-right">Stressed Balance</th>
+                      <th className="px-3 py-2.5 text-right">Shortfall</th>
+                      <th className="px-3 py-2.5">Trigger WF3</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8E6F2]">
+                  <tbody className="divide-y divide-[#EAECF0]">
                     {assessments.slice(0, 10).map((s) => (
-                      <tr key={s.assessment_id}>
-                        <td className="py-2 font-mono text-[11px]">{s.run_id}</td>
-                        <td className="py-2">
+                      <tr key={s.assessment_id} className="hover:bg-[#F9FAFB]">
+                        <td className="px-3 py-2.5 font-mono text-[11px] text-[#344054]">
+                          {s.run_id}
+                        </td>
+                        <td className="px-3 py-2.5">
                           <StatusBadge label={s.risk_level} />
                         </td>
-                        <td className="py-2 text-right tabular-nums">
+                        <td className="px-3 py-2.5 text-right font-medium text-[#101828] tabular-nums">
                           {formatCurrency(s.stressed_balance, s.currency)}
                         </td>
-                        <td className="py-2 text-right tabular-nums">
+                        <td className="px-3 py-2.5 text-right font-medium text-[#B42318] tabular-nums">
                           {formatCurrency(s.shortfall, s.currency)}
                         </td>
-                        <td className="py-2">{s.trigger_wf3 ? "Yes" : "No"}</td>
+                        <td className="px-3 py-2.5">
+                          <StatusBadge label={s.trigger_wf3 ? "warning" : "ok"} />
+                        </td>
                       </tr>
                     ))}
                   </tbody>

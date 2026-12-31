@@ -9,8 +9,10 @@ import { Menu, X } from "lucide-react";
 interface Links {
   label: string;
   href: string;
-  icon: React.JSX.Element | React.ReactNode;
+  icon: React.JSX.Element | ReactNode;
 }
+
+type ReactNode = React.ReactNode;
 
 interface SidebarContextProps {
   open: boolean;
@@ -87,15 +89,15 @@ export const DesktopSidebar = ({
   return (
     <motion.div
       className={cn(
-        "hidden h-screen flex-shrink-0 border-r border-[#E8E6F2] bg-white px-3 py-4 shadow-[4px_0_24px_rgba(132,79,193,0.05)] md:sticky md:top-0 md:flex md:flex-col",
+        "hidden h-screen flex-shrink-0 border-r border-[#E4E7EC] bg-white px-2.5 py-4 md:sticky md:top-0 md:flex md:flex-col",
         className
       )}
       initial={false}
       animate={{
-        width: animate ? (open ? "256px" : "74px") : "256px",
+        width: animate ? (open ? "244px" : "68px") : "244px",
       }}
       transition={{
-        duration: 0.28,
+        duration: 0.22,
         ease: [0.22, 1, 0.36, 1],
       }}
       onMouseEnter={() => setOpen(true)}
@@ -116,7 +118,7 @@ export const MobileSidebar = ({
   return (
     <div
       className={cn(
-        "flex h-14 w-full flex-row items-center justify-between border-b border-[#E8E6F2] bg-white px-4 py-3 md:hidden"
+        "flex h-14 w-full flex-row items-center justify-between border-b border-[#E4E7EC] bg-white px-4 py-3 md:hidden"
       )}
       {...props}
     >
@@ -127,9 +129,9 @@ export const MobileSidebar = ({
         type="button"
         aria-label="Open navigation menu"
         onClick={() => setOpen(!open)}
-        className="rounded-xl p-2 text-[#6C7293] transition-colors hover:bg-[#F3ECFA] hover:text-[#844FC1]"
+        className="rounded-lg border border-[#E4E7EC] p-2 text-[#344054] transition-colors hover:bg-[#F9FAFB]"
       >
-        <Menu className="h-5 w-5" />
+        <Menu className="h-4 w-4" />
       </button>
       <AnimatePresence>
         {open && (
@@ -138,21 +140,21 @@ export const MobileSidebar = ({
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: "-100%", opacity: 0 }}
             transition={{
-              duration: 0.28,
+              duration: 0.22,
               ease: [0.22, 1, 0.36, 1],
             }}
             className={cn(
-              "fixed inset-0 z-[100] flex h-full w-full flex-col justify-between bg-white p-6",
+              "fixed inset-0 z-[100] flex h-full w-full flex-col justify-between bg-white p-5",
               className
             )}
           >
             <button
               type="button"
               aria-label="Close navigation menu"
-              className="absolute top-5 right-5 z-50 rounded-xl p-2 text-[#6C7293] transition-colors hover:bg-[#F3ECFA] hover:text-[#844FC1]"
+              className="absolute top-4 right-4 z-50 rounded-lg border border-[#E4E7EC] p-2 text-[#344054] transition-colors hover:bg-[#F9FAFB]"
               onClick={() => setOpen(false)}
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
             {children}
           </motion.div>
@@ -179,17 +181,26 @@ export const SidebarLink = ({
     <Link
       href={link.href}
       onClick={onClick}
+      title={!open && animate ? link.label : undefined}
       className={cn(
-        "group/sidebar flex items-center justify-start gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-all duration-200",
+        "group/sidebar relative flex items-center justify-start gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors duration-150",
         active
-          ? "bg-[#844FC1] text-white shadow-pill"
-          : "text-[#6C7293] hover:bg-[#F3ECFA] hover:text-[#844FC1]",
+          ? "bg-[#F5F1FA] font-semibold text-[#5B2D90]"
+          : "text-[#475467] hover:bg-[#F9FAFB] hover:text-[#101828]",
         !open && animate ? "md:justify-center md:px-0" : "",
         className
       )}
       {...props}
     >
-      <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center">
+      {active ? (
+        <span className="absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-r bg-[#5B2D90]" />
+      ) : null}
+      <span
+        className={cn(
+          "flex h-5 w-5 flex-shrink-0 items-center justify-center",
+          active ? "text-[#5B2D90]" : "text-[#667085] group-hover/sidebar:text-[#344054]"
+        )}
+      >
         {link.icon}
       </span>
       <motion.span
@@ -198,11 +209,8 @@ export const SidebarLink = ({
           display: animate ? (open ? "inline-block" : "none") : "inline-block",
           opacity: animate ? (open ? 1 : 0) : 1,
         }}
-        transition={{ duration: 0.18 }}
-        className={cn(
-          "!m-0 inline-block whitespace-pre !p-0 transition duration-150 group-hover/sidebar:translate-x-0.5",
-          active ? "text-white" : "text-current"
-        )}
+        transition={{ duration: 0.14 }}
+        className="!m-0 inline-block whitespace-pre !p-0 text-current"
       >
         {link.label}
       </motion.span>

@@ -1,12 +1,12 @@
 "use client";
 
-import { AlertTriangle, Inbox, Loader2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Inbox, Loader2 } from "lucide-react";
 import { riskBadgeClass } from "@/lib/formatting";
 
 export function StatusBadge({ label }: { label: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold capitalize transition-transform duration-200 hover:scale-105 ${riskBadgeClass(
+      className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium capitalize leading-tight ${riskBadgeClass(
         label
       )}`}
     >
@@ -28,51 +28,88 @@ export function KpiCard({
 }) {
   const accent =
     tone === "danger"
-      ? "from-[#E84C61] to-[#F59E0B] text-[#E84C61] bg-[#FEF0F2]"
+      ? "bg-[#B42318]"
       : tone === "warning"
-      ? "from-[#F59E0B] to-[#FBBF24] text-[#B4690E] bg-[#FEF7E6]"
+      ? "bg-[#B54708]"
       : tone === "success"
-      ? "from-[#21BF06] to-[#3B86D1] text-[#178F04] bg-[#ECFAEA]"
-      : "from-[#844FC1] to-[#3B86D1] text-[#844FC1] bg-[#F3ECFA]";
-  const [gradFrom, gradTo] = accent.split(" ");
-  const dotColor =
-    tone === "danger"
-      ? "bg-[#E84C61]"
-      : tone === "warning"
-      ? "bg-[#F59E0B]"
-      : tone === "success"
-      ? "bg-[#21BF06]"
-      : "bg-[#844FC1]";
+      ? "bg-[#067647]"
+      : "bg-[#5B2D90]";
 
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-[#E8E6F2] bg-white p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift animate-mf-fade-up">
-      <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${gradFrom} ${gradTo}`} />
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#6C7293]">{title}</p>
-        <span className={`h-2.5 w-2.5 rounded-full ${dotColor} opacity-80 transition-transform duration-300 group-hover:scale-125`} />
+    <div className="group relative overflow-hidden rounded-lg border border-[#E4E7EC] bg-white p-5 shadow-soft transition-all duration-150 hover:border-[#D0D5DD] hover:shadow-card">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
+          {title}
+        </p>
+        <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${accent}`} />
       </div>
-      <p className="mt-2.5 text-2xl font-extrabold text-[#2E334D] tabular-nums">{value}</p>
-      {subtitle ? <p className="mt-1 text-xs font-medium text-[#6C7293]">{subtitle}</p> : null}
+      <p className="mt-2.5 text-2xl font-semibold tracking-tight text-[#101828] tabular-nums">
+        {value}
+      </p>
+      {subtitle ? (
+        <p className="mt-1.5 text-xs text-[#667085]">{subtitle}</p>
+      ) : null}
     </div>
   );
 }
 
-export function LoadingState({ message = "Loading your MoneyFlow data…" }: { message?: string }) {
+export function NoticeBanner({
+  tone = "success",
+  message,
+}: {
+  tone?: "success" | "info" | "warning";
+  message: string;
+}) {
+  const styles =
+    tone === "warning"
+      ? "border-[#FEDF89] bg-[#FFFAEB] text-[#B54708]"
+      : tone === "info"
+      ? "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]"
+      : "border-[#ABEFC6] bg-[#ECFDF3] text-[#067647]";
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#E8E6F2] bg-white p-12 text-sm font-semibold text-[#6C7293] shadow-soft">
-      <Loader2 className="h-6 w-6 animate-spin text-[#844FC1]" />
+    <div
+      className={`flex items-center gap-2.5 rounded-lg border px-4 py-2.5 text-xs font-medium animate-mf-pop ${styles}`}
+    >
+      <CheckCircle2 className="h-4 w-4 shrink-0" />
       <span>{message}</span>
+    </div>
+  );
+}
+
+export function LoadingState({
+  message = "Loading live treasury data…",
+}: {
+  message?: string;
+}) {
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div
+            key={i}
+            className="h-28 animate-pulse rounded-lg border border-[#E4E7EC] bg-white p-5"
+          >
+            <div className="h-3 w-28 rounded bg-[#EAECF0]" />
+            <div className="mt-4 h-7 w-40 rounded bg-[#EAECF0]" />
+            <div className="mt-3 h-3 w-24 rounded bg-[#F2F4F7]" />
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] bg-white px-6 py-8 text-xs font-medium text-[#667085] shadow-soft">
+        <Loader2 className="h-4 w-4 animate-spin text-[#5B2D90]" />
+        <span>{message}</span>
+      </div>
     </div>
   );
 }
 
 export function ErrorState({ message }: { message: string }) {
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-[#F8CBD2] bg-[#FEF0F2] p-4 text-sm text-[#D1354C] animate-mf-pop">
+    <div className="flex items-start gap-3 rounded-lg border border-[#FECDCA] bg-[#FEF3F2] p-4 text-sm text-[#B42318] animate-mf-pop">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-      <div>
-        <p className="font-bold">Unable to load backend data</p>
-        <p className="mt-0.5 text-xs">{message}</p>
+      <div className="min-w-0">
+        <p className="text-xs font-semibold">Unable to complete request</p>
+        <p className="mt-0.5 break-words text-xs text-[#912018]">{message}</p>
       </div>
     </div>
   );
@@ -80,9 +117,9 @@ export function ErrorState({ message }: { message: string }) {
 
 export function EmptyState({ message }: { message: string }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D5C8EA] bg-[#F8F9FA] p-8 text-center text-sm font-medium text-[#6C7293]">
-      <Inbox className="mb-2 h-6 w-6 text-[#844FC1]/60" />
-      {message}
+    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#D0D5DD] bg-[#F9FAFB] px-6 py-10 text-center text-xs font-medium text-[#667085]">
+      <Inbox className="mb-2 h-5 w-5 text-[#98A2B3]" />
+      <p>{message}</p>
     </div>
   );
 }
@@ -99,13 +136,15 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#E8E6F2] bg-white shadow-soft transition-all duration-300 hover:shadow-[0_8px_26px_rgba(132,79,193,0.09)] animate-mf-fade-up">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8E6F2] bg-[#FCFBFE] px-5 py-4">
-        <div>
-          <h2 className="text-sm font-extrabold text-[#2E334D]">{title}</h2>
-          {subtitle ? <p className="text-xs font-medium text-[#6C7293]">{subtitle}</p> : null}
+    <section className="min-w-0 overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-soft">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E7EC] bg-[#FCFCFD] px-5 py-3.5">
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold text-[#101828]">{title}</h2>
+          {subtitle ? (
+            <p className="mt-0.5 text-xs text-[#667085]">{subtitle}</p>
+          ) : null}
         </div>
-        {action}
+        {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
       </div>
       <div className="p-5">{children}</div>
     </section>

@@ -23,12 +23,12 @@ import type { Entity } from "@/types";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: BarChart3 },
-  { href: "/liquidity", label: "Liquidity", icon: Landmark },
-  { href: "/stress", label: "Stress Check", icon: Activity },
-  { href: "/funding", label: "Funding Plan", icon: Layers },
-  { href: "/treasury", label: "Approvals", icon: ClipboardCheck },
-  { href: "/workflows", label: "Workflows", icon: Workflow },
-  { href: "/audit", label: "Audit Log", icon: FileSearch },
+  { href: "/liquidity", label: "Liquidity Intelligence", icon: Landmark },
+  { href: "/stress", label: "Stress Intelligence", icon: Activity },
+  { href: "/funding", label: "Funding Optimisation", icon: Layers },
+  { href: "/treasury", label: "Treasury Actions", icon: ClipboardCheck },
+  { href: "/workflows", label: "Workflow Monitoring", icon: Workflow },
+  { href: "/audit", label: "Audit & Governance", icon: FileSearch },
 ];
 
 export function AppShell({
@@ -67,9 +67,9 @@ export function AppShell({
 
   if (!ready || !session) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FA]">
-        <div className="flex items-center gap-2 rounded-full border border-[#E8E6F2] bg-white px-5 py-2.5 text-xs font-bold text-[#844FC1] shadow-soft">
-          <span className="h-2.5 w-2.5 animate-ping rounded-full bg-[#844FC1]" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F8FA]">
+        <div className="flex items-center gap-2 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-xs font-medium text-[#344054] shadow-soft">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[#5B2D90]" />
           Redirecting to Sign In…
         </div>
       </div>
@@ -77,40 +77,40 @@ export function AppShell({
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[#F8F9FA] text-[#2E334D] md:flex-row">
-      {/* Collapsible animated hover sidebar (desktop) + slide-out drawer (mobile) */}
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#F7F8FA] text-[#101828] md:flex-row">
+      {/* Collapsible institutional sidebar */}
       <Sidebar open={open} setOpen={setOpen}>
-        <SidebarBody className="justify-between gap-6">
+        <SidebarBody className="justify-between gap-4">
           <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
-            {/* Brand logo swaps smoothly between mark (collapsed) and full lockup (expanded) */}
             <Link
               href="/dashboard"
-              className="flex h-14 items-center justify-center py-1 transition-transform duration-200 hover:scale-[1.03]"
+              title="MoneyFlow Overview"
+              className="flex h-12 items-center justify-center border-b border-[#E4E7EC] pb-3"
             >
               {open ? (
                 <motion.img
                   key="full-logo"
-                  initial={{ opacity: 0, scale: 0.92 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.2 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.16 }}
                   src="/logo.png"
                   alt="MoneyFlow"
-                  className="h-12 w-auto object-contain"
+                  className="h-9 w-auto object-contain"
                 />
               ) : (
                 <motion.img
                   key="mark-logo"
-                  initial={{ opacity: 0, scale: 0.85 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.2 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.16 }}
                   src="/logo-mark.png"
                   alt="MoneyFlow"
-                  className="h-8 w-auto object-contain"
+                  className="h-7 w-auto object-contain"
                 />
               )}
             </Link>
 
-            <nav className="mt-6 flex flex-col gap-1.5">
+            <nav className="mt-4 flex flex-col gap-0.5" aria-label="Main navigation">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = pathname === item.href || pathname.startsWith(item.href + "/");
@@ -122,13 +122,7 @@ export function AppShell({
                     link={{
                       label: item.label,
                       href: item.href,
-                      icon: (
-                        <Icon
-                          className={`h-5 w-5 flex-shrink-0 ${
-                            active ? "text-white" : "text-current"
-                          }`}
-                        />
-                      ),
+                      icon: <Icon className="h-[18px] w-[18px] flex-shrink-0" />,
                     }}
                   />
                 );
@@ -136,7 +130,7 @@ export function AppShell({
             </nav>
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-[#E8E6F2] pt-3">
+          <div className="flex flex-col gap-2 border-t border-[#E4E7EC] pt-3">
             {session.role === "admin" ? (
               <SidebarLink
                 active={pathname.startsWith("/settings/llm")}
@@ -144,47 +138,42 @@ export function AppShell({
                 link={{
                   label: "LLM Settings",
                   href: "/settings/llm",
-                  icon: <Settings className="h-5 w-5 flex-shrink-0" />,
+                  icon: <Settings className="h-[18px] w-[18px] flex-shrink-0" />,
                 }}
               />
             ) : null}
 
-            {/* User badge */}
             <div
-              className={`flex items-center gap-2.5 rounded-2xl border border-[#E8E6F2] bg-[#F8F9FA] p-2 ${
+              title={!open ? `${session.username} (${session.role.replaceAll("_", " ")})` : undefined}
+              className={`flex items-center gap-2.5 rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] p-2 ${
                 open ? "justify-start" : "justify-center"
               }`}
             >
-              <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[#F3ECFA] text-[#844FC1]">
-                <User className="h-4 w-4" />
+              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md bg-[#F5F1FA] text-[#5B2D90]">
+                <User className="h-3.5 w-3.5" />
               </div>
               {open ? (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="min-w-0"
-                >
-                  <p className="truncate text-xs font-bold text-[#2E334D]">{session.username}</p>
-                  <p className="truncate text-[10px] font-bold uppercase tracking-wider text-[#21BF06]">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-[#101828]">
+                    {session.username}
+                  </p>
+                  <p className="truncate text-[10px] font-medium uppercase tracking-wider text-[#667085]">
                     {session.role.replaceAll("_", " ")}
                   </p>
-                </motion.div>
+                </div>
               ) : null}
             </div>
 
-            {/* Sign out button */}
             <button
               type="button"
+              title="Sign Out"
               onClick={() => {
                 logout();
                 router.replace("/login");
               }}
-              className={`flex items-center gap-2.5 rounded-2xl border border-[#E8E6F2] bg-white px-3 py-2 text-xs font-bold text-[#6C7293] transition-all duration-200 hover:border-[#F8CBD2] hover:bg-[#FEF0F2] hover:text-[#D1354C] active:scale-[0.98] ${
-                open ? "justify-center" : "justify-center px-0"
-              }`}
-              title="Sign Out"
+              className="flex items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-2 text-xs font-medium text-[#475467] transition-colors duration-150 hover:border-[#FECDCA] hover:bg-[#FEF3F2] hover:text-[#B42318]"
             >
-              <LogOut className="h-4 w-4 flex-shrink-0" />
+              <LogOut className="h-3.5 w-3.5 flex-shrink-0" />
               {open ? <span>Sign Out</span> : null}
             </button>
           </div>
@@ -192,23 +181,22 @@ export function AppShell({
       </Sidebar>
 
       {/* Main content area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Clean airy top header */}
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E8E6F2] bg-white/85 px-6 py-4 backdrop-blur-md">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#844FC1]">
-              {breadcrumb}
-            </p>
-            <h1 className="text-xl font-extrabold text-[#2E334D]">{title}</h1>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E7EC] bg-white px-4 py-3.5 sm:px-6">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-[#667085]">{breadcrumb}</p>
+            <h1 className="truncate text-lg font-semibold tracking-tight text-[#101828]">
+              {title}
+            </h1>
           </div>
 
-          <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2 text-xs font-semibold text-[#6C7293]">
-              <span>Entity</span>
+          <div className="flex items-center gap-2.5">
+            <label className="flex items-center gap-2 text-xs font-medium text-[#667085]">
+              <span className="hidden sm:inline">Entity</span>
               <select
                 value={selectedEntityId}
                 onChange={(e) => setSelectedEntityId(e.target.value)}
-                className="rounded-xl border border-[#E8E6F2] bg-[#F8F9FA] px-3 py-1.5 text-xs font-bold text-[#2E334D] transition-all duration-200 focus:border-[#844FC1] focus:bg-white focus:outline-none"
+                className="mf-select"
               >
                 {entities.length > 0 ? (
                   entities.map((ent) => (
@@ -224,7 +212,9 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 animate-mf-fade-up">{children}</main>
+        <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 sm:p-6 animate-mf-fade-up">
+          {children}
+        </main>
       </div>
     </div>
   );
