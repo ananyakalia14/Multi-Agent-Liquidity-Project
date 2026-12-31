@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Cpu, CheckCircle2, Loader2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { StructuredOutput } from "@/components/shared/StructuredOutput";
 import { Panel, ErrorState } from "@/components/shared/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { apiRequest } from "@/lib/api/client";
@@ -20,6 +21,8 @@ export default function ModelSettingsPage() {
     catch(e){setError(e instanceof Error ? e.message : "Test failed");}
     finally{setBusy("");}
   }
+  const hasModelText =
+    typeof result?.response_text === "string" || typeof result?.final_response === "string";
   return <AppShell title="AI Model Settings" breadcrumb="MoneyFlow / Settings / AI Model"><div className="space-y-5">
     <Panel title="AI Model Settings" subtitle="Shared hosted Groq inference for WF1–WF4">
       <div className="flex items-center gap-4 py-4"><Cpu className="h-9 w-9 text-[#5B2D90]"/><div>
@@ -32,7 +35,23 @@ export default function ModelSettingsPage() {
     {error && <ErrorState message={error}/>}
     {session?.role==="admin" && <Panel title="Diagnostics" subtitle="Credentials are stored on Render, never in the browser.">
       <div className="flex flex-wrap gap-2">{[["/settings/llm/test","Connection",{}],["/settings/llm/test-prompt","Prompt",{prompt:"Reply with a short confirmation that inference is working."}],["/settings/llm/test-tool","Tool calling",{}]].map(([path,label,body])=><button key={String(path)} className="mf-btn-primary" disabled={!!busy} onClick={()=>test(String(path),body as object)}>{busy===path && <Loader2 className="h-4 w-4 animate-spin"/>}{String(label)}</button>)}</div>
-      {result && <pre className="mt-4 whitespace-pre-wrap overflow-auto text-xs rounded-lg bg-[#F9FAFB] p-4">{JSON.stringify(result,null,2)}</pre>}
+      {result && (
+        <div className="mt-4 space-y-3">
+          {hasModelText ? (
+            <div className="rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] p-4">
+              <StructuredOutput
+                content={String(result.response_text || result.final_response)}
+              />
+            </div>
+          ) : null}
+          <details open={!hasModelText}>
+            <summary className="cursor-pointer text-xs font-semibold text-[#667085] hover:text-[#101828]">
+              Raw Diagnostic JSON
+            </summary>
+            <pre className="mf-code-block mt-2">{JSON.stringify(result, null, 2)}</pre>
+          </details>
+        </div>
+      )}
     </Panel>}
   </div></AppShell>;
 }

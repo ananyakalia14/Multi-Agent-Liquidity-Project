@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Bot, Loader2, Send } from "lucide-react";
+import { StructuredOutput } from "@/components/shared/StructuredOutput";
 import { ErrorState, Panel, StatusBadge } from "@/components/shared/ui";
 import { apiRequest } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -126,10 +127,10 @@ export function AgentExecutionPanel({
                 </div>
                 <StatusBadge label={result.status} />
               </div>
-              <div className="p-4 text-xs leading-relaxed text-[#344054]">
-                <p className="whitespace-pre-wrap">
-                  {result.final_output || result.error_message || "No output returned."}
-                </p>
+              <div className="p-4">
+                <StructuredOutput
+                  content={result.final_output || result.error_message || "No output returned."}
+                />
               </div>
             </div>
           ) : null}
